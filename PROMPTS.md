@@ -48,3 +48,11 @@ Explique-moi comme à une débutante la fonction qui arrondit le prix aux 5 cent
 ```text
 Construis uniquement l'étape 3 du plan : charges, nombre d'unités, coefficient et résultats en direct, avec les alertes. Dans l'application, affiche les montants avec deux décimales, sans arrondir les calculs intermédiaires.
 ```
+
+```text
+Deux éléments ne doivent apparaître nulle part dans le dépôt : le nom commercial utilisé comme titre dans l'application, et le nom de la ville où travaille la pâtissière. Cela vaut pour les fichiers actuels, l'historique Git et les messages de commit. Remplace le nom par « Mes prix » dans les pages. Retire la mention de la ville en gardant des phrases correctes. Dans PROMPTS.md, écris « [retiré] » à la place. Les montants restent en CHF. Garde tous mes commits, avec leurs messages et leurs dates. Rien n'a été publié sur GitHub. Ne fais rien pour l'instant : explique-moi simplement ton plan, ses risques et comment on vérifiera à la fin que tout a disparu.
+```
+
+```text
+Vas-y. Ne supprime aucune sauvegarde sans mon accord et n'envoie rien sur GitHub. À la fin, montre-moi le résultat de chaque vérification, simplement.
+```
