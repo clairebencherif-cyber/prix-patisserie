@@ -68,3 +68,19 @@ Construis uniquement l'étape 5 du plan : la réutilisation d'un ingrédient, av
 ```text
 Construis uniquement l'étape 6 du plan : modifier ou retirer une ligne d'ingrédient, avec une confirmation avant chaque suppression.
 ```
+
+```text
+Avant de coder l'étape 7, explique-moi simplement ton plan : ce qui sera enregistré sur l'appareil, à quel moment, ce que je verrai après avoir rechargé la page, et comment je peux vérifier que la recette est bien enregistrée alors que l'écran « Mes recettes » n'existe pas encore. Ne modifie aucun fichier pour l'instant.
+```
+
+```text
+Le plan me convient. Ajoute une précision : si des changements ne sont pas enregistrés, « Nouvelle recette » doit demander confirmation avant de vider la page. Construis ensuite l'étape 7, uniquement.
+```
+
+```text
+Interdis d'enregistrer une recette sans ingrédient, avec un message clair.
+```
+
+```text
+Quand le nom ou le nombre de parts manque, affiche le message près du champ concerné, pour qu'il soit visible sur un petit téléphone.
+```

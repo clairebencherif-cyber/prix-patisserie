@@ -14,14 +14,15 @@
   <header class="entete">
     <h1>Mes prix</h1>
     <p class="separateur" aria-hidden="true">♥&#xFE0E;</p>
-    <p class="sous-titre">Nouvelle recette</p>
+    <p class="sous-titre" id="sous-titre">Nouvelle recette</p>
   </header>
 
   <main>
 
     <section class="carte">
       <label for="nom">Nom de la recette</label>
-      <input type="text" id="nom" placeholder="Ex. Tarte aux framboises" autocomplete="off">
+      <input type="text" id="nom" placeholder="Ex. Tarte aux framboises" autocomplete="off" aria-describedby="erreur-nom">
+      <p class="message alerte erreur-champ" id="erreur-nom" role="alert" hidden></p>
     </section>
 
     <section class="carte">
@@ -41,12 +42,13 @@
 
       <label for="unites" id="libelle-nombre">Nombre de parts</label>
       <div class="deux-colonnes">
-        <input type="text" id="unites" inputmode="numeric" placeholder="Ex. 8">
+        <input type="text" id="unites" inputmode="numeric" placeholder="Ex. 8" aria-describedby="erreur-unites">
         <select id="type-unite" aria-label="Pièces ou parts">
           <option>parts</option>
           <option>pièces</option>
         </select>
       </div>
+      <p class="message alerte erreur-champ" id="erreur-unites" role="alert" hidden></p>
 
       <fieldset>
         <legend>Coefficient</legend>
@@ -75,7 +77,10 @@
       </dl>
     </section>
 
-    <button type="button" class="bouton">Enregistrer la recette</button>
+    <p class="message" id="message-enregistrement" role="status" hidden></p>
+
+    <button type="button" class="bouton" id="enregistrer">Enregistrer la recette</button>
+    <button type="button" class="bouton bouton-secondaire" id="nouvelle-recette">Nouvelle recette</button>
 
   </main>
 
@@ -130,6 +135,7 @@
   </dialog>
 
   <script src="calculs.js"></script>
+  <script src="stockage.js"></script>
   <script src="app.js"></script>
 
 </body>

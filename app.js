@@ -2,7 +2,7 @@
 // et affiche les résultats.
 
 // Les ingrédients mémorisés et les lignes de la recette en cours.
-// Pour l'instant ils s'effacent si on recharge la page (étape 7).
+// L'enregistrement sur l'appareil est dans stockage.js.
 const ingredients = []; // { nom, mode, tailleLot, dernierPrix }
 const lignes = [];      // { ingredient, quantite, prix, mode, tailleLot }
 
@@ -28,12 +28,6 @@ function lire(id) {
   if (texte === "") return null;
   const nombre = Number(texte);
   return Number.isFinite(nombre) ? nombre : NaN;
-}
-
-// Au kilo on achète 1000 g, au litre 1000 ml, par lot le nombre de pièces.
-function coutLigne(ligne) {
-  const quantiteAchetee = ligne.mode === "lot" ? ligne.tailleLot : 1000;
-  return coutIngredient(ligne.quantite, ligne.prix, quantiteAchetee);
 }
 
 // La petite phrase sous le nom, par exemple « 250 g · 2.00 CHF le kilo »
@@ -243,12 +237,14 @@ function ajouterIngredient(evenement) {
   if (prix === null || !(prix >= 0)) return refuser("Indiquez le prix, à partir de 0.", "prix-achat");
   if (!(quantite > 0)) return refuser("La quantité utilisée doit être supérieure à zéro.", "quantite");
 
+  let ingredient;
   if (ligneModifiee) {
+    ingredient = ligneModifiee.ingredient;
     modifierLigne(ligneModifiee, { quantite, prix, mode, tailleLot });
   } else {
     // Un ingrédient connu n'est pas créé deux fois : on retient ses nouvelles
     // valeurs. Si elle n'a pas touché au prix prérempli, il reste le même.
-    let ingredient = chercherIngredient(nom);
+    ingredient = chercherIngredient(nom);
     if (ingredient) {
       Object.assign(ingredient, { mode, tailleLot, dernierPrix: prix });
     } else {
@@ -262,6 +258,10 @@ function ajouterIngredient(evenement) {
   element("panneau").close();
   afficherIngredients();
   mettreAJour();
+
+  if (!enregistrerIngredient(ingredient)) {
+    alert("L'ingrédient n'a pas pu être enregistré sur cet appareil.");
+  }
 }
 
 function lireCoefficient() {
@@ -271,6 +271,10 @@ function lireCoefficient() {
 
 // Appelée à chaque frappe et à chaque choix
 function mettreAJour() {
+  element("message-enregistrement").hidden = true;
+  element("erreur-nom").hidden = true;
+  element("erreur-unites").hidden = true;
+
   const unite = element("type-unite").value === "pièces" ? "pièce" : "part";
   element("libelle-nombre").textContent = "Nombre de " + unite + "s";
   element("libelle-prix").textContent = "Prix de vente par " + unite;
@@ -334,7 +338,141 @@ function mettreAJour() {
   element("message").classList.toggle("alerte", alerte);
 }
 
-afficherIngredients();
+// ===== La recette : enregistrer, rouvrir, recommencer =====
+
+let recetteId = null;    // null tant que la recette n'a jamais été enregistrée
+let dateRecette = null;  // la date du premier enregistrement
+let etatEnregistre = ""; // la photo de la page au dernier enregistrement
+
+// Une « photo » de ce qui est saisi, pour savoir si quelque chose a changé
+function photoPage() {
+  const choix = document.querySelector('input[name="coefficient"]:checked').value;
+  return JSON.stringify([
+    element("nom").value,
+    element("charges").value,
+    element("unites").value,
+    element("type-unite").value,
+    choix === "libre" ? element("coefficient-libre").value : choix,
+    lignes.map(l => [l.ingredient.nom, l.quantite, l.prix, l.mode, l.tailleLot])
+  ]);
+}
+
+// Affiche une recette enregistrée, ou une page vide si on donne null
+function remplirPage(recette) {
+  recetteId = recette?.id ?? null;
+  dateRecette = recette?.date ?? null;
+
+  element("nom").value = recette?.nom ?? "";
+  element("charges").value = textePrix(recette?.charges ?? 3); // 3.00 CHF par défaut
+  element("unites").value = recette?.nombre ?? "";
+  element("type-unite").value = recette?.typeUnite ?? "parts";
+
+  const coefficient = recette?.coefficient ?? 3;
+  const propose = coefficient === 2.5 || coefficient === 3;
+  const valeur = propose ? String(coefficient) : "libre";
+  document.querySelector('input[name="coefficient"][value="' + valeur + '"]').checked = true;
+  element("coefficient-libre").value = propose ? "" : String(coefficient).replace(".", ",");
+
+  // Chaque ligne reprend son propre prix et retrouve son ingrédient par le nom
+  lignes.length = 0;
+  for (const l of recette?.lignes ?? []) {
+    const ingredient = chercherIngredient(l.ingredient) ??
+      { nom: l.ingredient, mode: l.mode, tailleLot: l.tailleLot, dernierPrix: l.prix };
+    lignes.push({ ...l, ingredient });
+  }
+
+  element("sous-titre").textContent = recette
+    ? "Recette enregistrée le " + dateLisible(recette.date)
+    : "Nouvelle recette";
+
+  afficherIngredients();
+  mettreAJour();
+  etatEnregistre = photoPage();
+}
+
+function direEnregistrement(texte, alerte) {
+  element("message-enregistrement").textContent = texte;
+  element("message-enregistrement").classList.toggle("alerte", alerte);
+  element("message-enregistrement").hidden = false;
+}
+
+// Le message s'affiche sous le champ, et la page place ce champ en haut de
+// l'écran : le clavier du téléphone ne le cache pas.
+function signalerChamp(id, texte) {
+  const message = element("erreur-" + id);
+  message.textContent = texte;
+  message.hidden = false;
+  element(id).focus({ preventScroll: true });
+  element(id).scrollIntoView({ block: "start" });
+}
+
+function enregistrer() {
+  // On efface les messages du dernier essai
+  for (const id of ["message-enregistrement", "erreur-nom", "erreur-unites"]) {
+    element(id).hidden = true;
+  }
+
+  const nom = element("nom").value.trim();
+  const charges = lire("charges") ?? 0;
+  const nombre = lire("unites");
+  const coefficient = lireCoefficient();
+
+  const corriger = (texte, id) => {
+    direEnregistrement(texte, true);
+    element(id).focus();
+  };
+  if (nom === "") return signalerChamp("nom", "Donnez un nom à la recette.");
+  // Pas de déplacement du curseur ici : le message reste visible près du bouton
+  if (lignes.length === 0) {
+    return direEnregistrement("Ajoutez au moins un ingrédient avant d'enregistrer la recette.", true);
+  }
+  if (!(charges >= 0)) return corriger("Les charges doivent être un montant, à partir de 0.", "charges");
+  if (!(nombre > 0)) {
+    const unites = element("type-unite").value; // « parts » ou « pièces »
+    return signalerChamp("unites", "Indiquez un nombre de " + unites + " supérieur à zéro.");
+  }
+  if (!(coefficient > 0)) return corriger("Indiquez un coefficient supérieur à zéro.", "coefficient-libre");
+
+  const recette = {
+    id: recetteId ?? Date.now().toString(36) + Math.random().toString(36).slice(2),
+    nom,
+    date: dateRecette ?? aujourdHui(),
+    nombre,
+    typeUnite: element("type-unite").value,
+    charges,
+    coefficient,
+    lignes: lignes.map(l => ({ ...l, ingredient: l.ingredient.nom }))
+  };
+
+  if (!enregistrerRecette(recette)) {
+    return direEnregistrement("La recette n'a pas pu être enregistrée sur cet appareil.", true);
+  }
+  remplirPage(recette);
+  direEnregistrement("Recette enregistrée.", false);
+}
+
+// Si des changements ne sont pas enregistrés, on demande avant de vider la page
+function nouvelleRecette() {
+  if (photoPage() !== etatEnregistre &&
+      !confirm("Des changements ne sont pas enregistrés.\nVider la page quand même ?")) {
+    return;
+  }
+  remplirPage(null);
+  window.scrollTo(0, 0);
+}
+
+// À l'ouverture : les ingrédients et la dernière recette enregistrée
+function ouvrirApplication() {
+  const donnees = lireDonnees();
+  if (donnees) ingredients.push(...donnees.ingredients);
+  remplirPage(donnees?.recettes.find(r => r.id === donnees.derniereId) ?? null);
+  if (!donnees) {
+    direEnregistrement("Les données enregistrées sur cet appareil ne peuvent pas être lues.", true);
+  }
+}
+
+element("enregistrer").addEventListener("click", enregistrer);
+element("nouvelle-recette").addEventListener("click", nouvelleRecette);
 element("ouvrir-panneau").addEventListener("click", () => ouvrirPanneau());
 element("annuler").addEventListener("click", () => element("panneau").close());
 element("formulaire-ingredient").addEventListener("submit", ajouterIngredient);
@@ -348,4 +486,4 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
 }
 document.addEventListener("input", mettreAJour);
 document.addEventListener("change", mettreAJour);
-mettreAJour();
+ouvrirApplication();

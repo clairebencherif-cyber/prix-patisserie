@@ -8,6 +8,13 @@ function coutIngredient(quantiteUtilisee, prixAchat, quantiteAchetee) {
   return quantiteUtilisee * prixAchat / quantiteAchetee;
 }
 
+// Le coût d'une ligne de recette.
+// Au kilo on achète 1000 g, au litre 1000 ml, par lot le nombre de pièces.
+function coutLigne(ligne) {
+  const quantiteAchetee = ligne.mode === "lot" ? ligne.tailleLot : 1000;
+  return coutIngredient(ligne.quantite, ligne.prix, quantiteAchetee);
+}
+
 // Prix de revient = somme des ingrédients + charges
 // coutsIngredients est une liste, par exemple [0.50, 1.75, 1.40]
 function prixDeRevient(coutsIngredients, charges) {

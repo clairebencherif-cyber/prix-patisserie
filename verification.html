@@ -12,10 +12,14 @@
   <header class="entete">
     <h1>Mes prix</h1>
     <p class="separateur" aria-hidden="true">♥&#xFE0E;</p>
-    <p class="sous-titre">Vérification des calculs</p>
+    <p class="sous-titre">Vérification</p>
   </header>
 
   <main>
+    <h2>Enregistré sur cet appareil</h2>
+    <div id="enregistre"></div>
+
+    <h2>Les calculs</h2>
     <p class="bilan" id="bilan">Les calculs n'ont pas pu être lancés.</p>
 
     <div id="cas"></div>
@@ -53,6 +57,7 @@
   </main>
 
   <script src="calculs.js"></script>
+  <script src="stockage.js"></script>
   <script>
     // Affiche au moins 2 décimales, et jusqu'à 3 (pour voir 1.925)
     function montant(valeur) {
@@ -60,6 +65,61 @@
         minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false
       }) + " CHF";
     }
+
+    // --- Ce qui est enregistré sur l'appareil (lecture seule) ---
+    // textContent affiche les noms saisis comme du simple texte
+    function ajouter(parent, balise, texte = "") {
+      const e = document.createElement(balise);
+      e.textContent = texte;
+      parent.append(e);
+      return e;
+    }
+
+    function carteEnregistree(titre) {
+      const carte = ajouter(document.getElementById("enregistre"), "section");
+      carte.className = "carte";
+      ajouter(carte, "h3", titre);
+      return carte;
+    }
+
+    const achats = { kilo: "le kilo", litre: "le litre", lot: "le lot de " };
+    const unites = { kilo: " g", litre: " ml", lot: " pièce(s)" };
+    const achat = x => achats[x.mode] + (x.mode === "lot" ? x.tailleLot : "");
+
+    function afficherEnregistre() {
+      document.getElementById("enregistre").replaceChildren();
+      const donnees = lireDonnees();
+      if (!donnees) {
+        carteEnregistree("Les données ne peuvent pas être lues.");
+        return;
+      }
+
+      const recettes = carteEnregistree("Recettes : " + donnees.recettes.length);
+      for (const r of donnees.recettes) {
+        const carte = carteEnregistree(r.nom);
+        ajouter(carte, "p", dateLisible(r.date) + " · " + r.nombre + " " + r.typeUnite +
+          " · charges " + montant(r.charges) + " · coefficient " + r.coefficient);
+        const liste = ajouter(carte, "ul");
+        for (const l of r.lignes) {
+          ajouter(liste, "li", l.ingredient + " : " + l.quantite + unites[l.mode] + ", à " +
+            montant(l.prix) + " " + achat(l) + " → " + montant(coutLigne(l)));
+        }
+        const revient = prixDeRevient(r.lignes.map(coutLigne), r.charges);
+        const prix = prixConseille(revientUnitaire(revient, r.nombre), r.coefficient);
+        ajouter(carte, "p", "Prix de revient " + montant(revient) + " · prix de vente " + montant(prix));
+      }
+      if (donnees.recettes.length === 0) ajouter(recettes, "p", "Aucune pour l'instant.");
+
+      const carte = carteEnregistree("Ingrédients : " + donnees.ingredients.length);
+      const liste = ajouter(carte, "ul");
+      for (const i of donnees.ingredients) {
+        ajouter(liste, "li", i.nom + " : " + montant(i.dernierPrix) + " " + achat(i));
+      }
+    }
+
+    afficherEnregistre();
+    // Se met à jour si on enregistre depuis un autre onglet
+    window.addEventListener("storage", afficherEnregistre);
 
     // --- Les cas vérifiés automatiquement ---
     // Les valeurs "attendues" sont écrites à la main, d'après SPEC.md.

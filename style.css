@@ -311,6 +311,25 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   color: var(--bordeaux);
 }
 
+#nouvelle-recette {
+  margin-top: 12px;
+}
+
+/* Un message d'erreur juste sous le champ à corriger */
+.message.erreur-champ {
+  margin: 8px 0 0;
+}
+
+.deux-colonnes + .erreur-champ {
+  margin: -12px 0 20px;
+}
+
+/* Quand la page remonte vers le champ, son titre reste visible */
+#nom,
+#unites {
+  scroll-margin-top: 60px;
+}
+
 /* ===== Résultats ===== */
 .carte-resultats {
   text-align: center;
