@@ -327,7 +327,7 @@ function mettreAJour() {
   element("message").classList.toggle("alerte", alerte);
 }
 
-// ===== La recette : enregistrer, rouvrir, recommencer =====
+// ===== La recette : enregistrer, rouvrir, quitter =====
 
 let recetteId = null;    // null tant que la recette n'a jamais été enregistrée
 let dateRecette = null;  // la date du premier enregistrement
@@ -437,31 +437,56 @@ function enregistrer() {
     return direEnregistrement("La recette n'a pas pu être enregistrée sur cet appareil.", true);
   }
   remplirPage(recette);
+  // L'adresse retient la recette : recharger la page la rouvre
+  history.replaceState(null, "", "recette.html?id=" + encodeURIComponent(recette.id));
   direEnregistrement("Recette enregistrée.", false);
 }
 
-// Si des changements ne sont pas enregistrés, on demande avant de vider la page
-function nouvelleRecette() {
-  if (photoPage() !== etatEnregistre &&
-      !confirm("Des changements ne sont pas enregistrés.\nVider la page quand même ?")) {
-    return;
-  }
-  remplirPage(null);
-  window.scrollTo(0, 0);
+// Vrai quand elle a déjà accepté de quitter : on ne redemande pas
+let departAccepte = false;
+
+function aDesChangements() {
+  return photoPage() !== etatEnregistre;
 }
 
-// À l'ouverture : les ingrédients et la dernière recette enregistrée
+// Le lien « ← Mes recettes » : on demande avant de perdre des changements
+function quitter(evenement) {
+  if (!aDesChangements()) return;
+  if (confirm("Des changements ne sont pas enregistrés.\nQuitter quand même ?")) {
+    departAccepte = true;
+  } else {
+    evenement.preventDefault(); // on reste sur la recette
+  }
+}
+
+// Bouton retour, rechargement, fermeture : le navigateur pose sa propre
+// question. Certains téléphones, surtout l'iPhone, ne la posent pas.
+function avantDePartir(evenement) {
+  if (!departAccepte && aDesChangements()) evenement.preventDefault();
+}
+
+// À l'ouverture : la recette demandée dans l'adresse (?id=…), sinon une nouvelle
 function ouvrirApplication() {
   const donnees = lireDonnees();
-  if (donnees) ingredients.push(...donnees.ingredients);
-  remplirPage(donnees?.recettes.find(r => r.id === donnees.derniereId) ?? null);
   if (!donnees) {
-    direEnregistrement("Les données enregistrées sur cet appareil ne peuvent pas être lues.", true);
+    remplirPage(null);
+    return direEnregistrement("Les données enregistrées sur cet appareil ne peuvent pas être lues.", true);
   }
+  ingredients.push(...donnees.ingredients);
+
+  const id = new URLSearchParams(location.search).get("id");
+  const recette = donnees.recettes.find(r => r.id === id) ?? null;
+  if (id !== null && !recette) { // recette introuvable : retour à la liste
+    etatEnregistre = photoPage(); // rien n'a été saisi, donc aucun avertissement
+    return location.replace("index.html");
+  }
+  remplirPage(recette);
 }
 
 element("enregistrer").addEventListener("click", enregistrer);
-element("nouvelle-recette").addEventListener("click", nouvelleRecette);
+element("retour").addEventListener("click", quitter);
+window.addEventListener("beforeunload", avantDePartir);
+window.addEventListener("pageshow", () => { departAccepte = false; });
 element("ouvrir-panneau").addEventListener("click", () => ouvrirPanneau());
 element("annuler").addEventListener("click", () => element("panneau").close());
 element("formulaire-ingredient").addEventListener("submit", ajouterIngredient);

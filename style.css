@@ -130,6 +130,7 @@ select {
 input:focus-visible,
 select:focus-visible,
 button:focus-visible,
+a:focus-visible,
 .choix input:focus-visible + span {
   outline: 3px solid var(--bordeaux);
   outline-offset: 2px;
@@ -265,21 +266,29 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
 }
 
 /* Nom et date à gauche, prix et unité à droite */
-.recettes li {
+.recettes a {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
   column-gap: 12px;
   padding: 14px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.recettes li {
   border-bottom: 1px solid var(--dore);
 }
 
-.recettes li:first-child {
+.recettes li:first-child a {
   padding-top: 0;
 }
 
-.recettes li:last-child {
+.recettes li:last-child a {
   padding-bottom: 0;
+}
+
+.recettes li:last-child {
   border-bottom: 0;
 }
 
@@ -362,8 +371,26 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   color: var(--bordeaux);
 }
 
-#nouvelle-recette {
-  margin-top: 12px;
+/* Un lien qui a l'air d'un bouton */
+a.bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.bouton-nouvelle {
+  margin-bottom: 24px;
+}
+
+.lien-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* assez grand pour le doigt */
+  margin-bottom: 12px;
+  color: var(--bordeaux);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* Un message d'erreur juste sous le champ à corriger */

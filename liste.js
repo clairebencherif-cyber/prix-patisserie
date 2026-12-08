@@ -23,12 +23,15 @@ function afficherRecettes() {
   for (const recette of recettes) {
     const unite = recette.typeUnite === "pièces" ? "pièce" : "part";
     const item = document.createElement("li");
-    item.append(
+    const lien = document.createElement("a"); // toute la ligne se touche
+    lien.href = "recette.html?id=" + encodeURIComponent(recette.id);
+    lien.append(
       morceau("recette-nom", recette.nom),
       morceau("recette-prix", montant(prixDeVente(recette))),
       morceau("recette-date", dateLisible(recette.date)),
       morceau("recette-unite", "par " + unite)
     );
+    item.append(lien);
     liste.append(item);
   }
 

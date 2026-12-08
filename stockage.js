@@ -5,7 +5,6 @@
 //   ingredients : [{ nom, mode, tailleLot, dernierPrix }]
 //   recettes    : [{ id, nom, date, nombre, typeUnite, charges, coefficient, lignes }]
 //   lignes      : [{ ingredient (son nom), quantite, prix, mode, tailleLot }]
-//   derniereId  : la dernière recette enregistrée
 
 const CLE = "mes-prix";
 
@@ -13,7 +12,7 @@ const CLE = "mes-prix";
 function lireDonnees() {
   try {
     const texte = localStorage.getItem(CLE);
-    if (texte === null) return { ingredients: [], recettes: [], derniereId: null };
+    if (texte === null) return { ingredients: [], recettes: [] };
     const donnees = JSON.parse(texte);
     const correct = Array.isArray(donnees.ingredients) && Array.isArray(donnees.recettes);
     return correct ? donnees : null;
@@ -52,7 +51,6 @@ function enregistrerIngredient(ingredient) {
 function enregistrerRecette(recette) {
   return modifierDonnees(donnees => {
     remplacerOuAjouter(donnees.recettes, recette, r => r.id === recette.id);
-    donnees.derniereId = recette.id;
   });
 }
 

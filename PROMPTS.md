@@ -100,3 +100,11 @@ Dans mon Chrome, index.html affiche trois recettes que je n'ai pas créées : «
 ```text
 D'accord pour supprimer essai.html et ajouter mon dernier message à PROMPTS.md. Ajoute aussi cette règle à CLAUDE.md : « Ne lance jamais de test dans mon navigateur ni avec mes données sans me le demander d'abord. Si un test ne donne pas le résultat attendu, arrête-toi et dis-le-moi. » Ne change rien d'autre.
 ```
+
+```text
+Construis uniquement l'étape 2 du plan : la navigation entre la liste et la recette. Ne lance aucun test dans mon navigateur.
+```
+
+```text
+Oui : corrige le défaut de la recette introuvable, répare la simulation et relance-la, sans lancer de navigateur et sans toucher à mes données. Si un échec vient de la simulation, montre-moi pourquoi. Dis-moi clairement ce qui reste non vérifié.
+```
