@@ -220,6 +220,51 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   font-size: 0.9rem;
 }
 
+.ingredient-nom {
+  min-width: 0;
+  overflow-wrap: anywhere; /* un nom très long passe à la ligne */
+}
+
+.liste-vide {
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+/* ===== Panneau « Nouvel ingrédient » ===== */
+/* Sur téléphone, il monte depuis le bas de l'écran */
+.panneau {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 28px 22px;
+  background: var(--carte);
+  border: 1px solid var(--dore);
+  border-radius: var(--arrondi-carte) var(--arrondi-carte) 0 0;
+  color: var(--texte);
+}
+
+.panneau::backdrop {
+  background: rgb(69 10 12 / 0.5);
+}
+
+.panneau input[type="text"],
+.panneau fieldset {
+  margin-bottom: 20px;
+}
+
+.panneau .bouton + .bouton {
+  margin-top: 12px;
+}
+
+/* Sur ordinateur, il est centré */
+@media (min-width: 600px) {
+  .panneau {
+    margin: auto;
+    border-radius: var(--arrondi-carte);
+  }
+}
+
 /* ===== Boutons ===== */
 .bouton {
   display: block;

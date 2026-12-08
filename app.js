@@ -1,12 +1,10 @@
 // L'écran « Recette » : lit les champs, appelle les calculs (calculs.js)
 // et affiche les résultats.
 
-// Ingrédients d'exemple inventés, remplacés à l'étape 4.
-const lignes = [
-  { nom: "Farine", detail: "250 g · 2.00 CHF le kilo", quantite: 250, prix: 2.00, quantiteAchetee: 1000 },
-  { nom: "Beurre", detail: "125 g · 14.00 CHF le kilo", quantite: 125, prix: 14.00, quantiteAchetee: 1000 },
-  { nom: "Œufs", detail: "2 pièces · 4.20 CHF les 6", quantite: 2, prix: 4.20, quantiteAchetee: 6 }
-];
+// Les ingrédients mémorisés et les lignes de la recette en cours.
+// Pour l'instant ils s'effacent si on recharge la page (étape 7).
+const ingredients = []; // { nom, mode, tailleLot, dernierPrix }
+const lignes = [];      // { ingredient, quantite, prix, mode, tailleLot }
 
 function element(id) {
   return document.getElementById(id);
@@ -32,11 +30,31 @@ function lire(id) {
   return Number.isFinite(nombre) ? nombre : NaN;
 }
 
+// Au kilo on achète 1000 g, au litre 1000 ml, par lot le nombre de pièces.
+function coutLigne(ligne) {
+  const quantiteAchetee = ligne.mode === "lot" ? ligne.tailleLot : 1000;
+  return coutIngredient(ligne.quantite, ligne.prix, quantiteAchetee);
+}
+
+// La petite phrase sous le nom, par exemple « 250 g · 2.00 CHF le kilo »
+function detailLigne(ligne) {
+  if (ligne.mode === "kilo") return ligne.quantite + " g · " + montant(ligne.prix) + " le kilo";
+  if (ligne.mode === "litre") return ligne.quantite + " ml · " + montant(ligne.prix) + " le litre";
+  const pieces = ligne.quantite < 2 ? " pièce" : " pièces";
+  const lot = ligne.tailleLot === 1 ? " la pièce" : " les " + ligne.tailleLot;
+  return ligne.quantite + pieces + " · " + montant(ligne.prix) + lot;
+}
+
 function afficherIngredients() {
+  element("liste-ingredients").replaceChildren(); // on repart d'une liste vide
   for (const ligne of lignes) {
     const item = document.createElement("li");
-    const cout = coutIngredient(ligne.quantite, ligne.prix, ligne.quantiteAchetee);
-    for (const [classe, texte] of [["nom", ligne.nom], ["cout", montant(cout)], ["detail", ligne.detail]]) {
+    const morceaux = [
+      ["nom", ligne.ingredient.nom],
+      ["cout", montant(coutLigne(ligne))],
+      ["detail", detailLigne(ligne)]
+    ];
+    for (const [classe, texte] of morceaux) {
       const morceau = document.createElement("span");
       morceau.className = "ingredient-" + classe;
       morceau.textContent = texte;
@@ -44,6 +62,70 @@ function afficherIngredients() {
     }
     element("liste-ingredients").append(item);
   }
+  element("liste-vide").hidden = lignes.length > 0;
+}
+
+// ===== Le panneau « Nouvel ingrédient » =====
+
+function lireMode() {
+  return document.querySelector('input[name="mode"]:checked').value;
+}
+
+// Les libellés suivent le mode d'achat choisi
+function adapterPanneau() {
+  const mode = lireMode();
+  const textes = {
+    kilo: ["Prix du kilo (CHF)", "Quantité utilisée (g)", "Ex. 250"],
+    litre: ["Prix du litre (CHF)", "Quantité utilisée (ml)", "Ex. 200"],
+    lot: ["Prix du lot (CHF)", "Quantité utilisée (pièces)", "Ex. 2"]
+  }[mode];
+  element("libelle-prix-achat").textContent = textes[0];
+  element("libelle-quantite").textContent = textes[1];
+  element("quantite").placeholder = textes[2];
+  element("bloc-lot").hidden = mode !== "lot";
+}
+
+function ouvrirPanneau() {
+  element("formulaire-ingredient").reset();
+  element("erreur-ingredient").hidden = true;
+  adapterPanneau();
+  element("panneau").showModal();
+}
+
+// Montre le message et place le curseur dans le champ à corriger
+function refuser(texte, id) {
+  element("erreur-ingredient").textContent = texte;
+  element("erreur-ingredient").hidden = false;
+  element(id).focus();
+}
+
+function ajouterIngredient(evenement) {
+  evenement.preventDefault(); // empêche la page de se recharger
+
+  const nom = element("ingredient-saisi").value.trim();
+  const mode = lireMode();
+  const tailleLot = mode === "lot" ? lire("taille-lot") : null;
+  const prix = lire("prix-achat");
+  const quantite = lire("quantite");
+
+  // « Farine » et « farine » sont le même ingrédient
+  const existe = ingredients.some(i => i.nom.toLocaleLowerCase("fr") === nom.toLocaleLowerCase("fr"));
+
+  if (nom === "") return refuser("Indiquez le nom de l'ingrédient.", "ingredient-saisi");
+  if (existe) return refuser("Cet ingrédient existe déjà.", "ingredient-saisi");
+  if (mode === "lot" && !(Number.isInteger(tailleLot) && tailleLot > 0)) {
+    return refuser("Indiquez le nombre de pièces du lot (un nombre entier).", "taille-lot");
+  }
+  if (prix === null || !(prix >= 0)) return refuser("Indiquez le prix, à partir de 0.", "prix-achat");
+  if (!(quantite > 0)) return refuser("La quantité utilisée doit être supérieure à zéro.", "quantite");
+
+  const ingredient = { nom, mode, tailleLot, dernierPrix: prix };
+  ingredients.push(ingredient);
+  lignes.push({ ingredient, quantite, prix, mode, tailleLot });
+
+  element("panneau").close();
+  afficherIngredients();
+  mettreAJour();
 }
 
 function lireCoefficient() {
@@ -74,7 +156,7 @@ function mettreAJour() {
   let total = null;
 
   if (chargesJustes) {
-    const couts = lignes.map(l => coutIngredient(l.quantite, l.prix, l.quantiteAchetee));
+    const couts = lignes.map(coutLigne);
     revient = prixDeRevient(couts, charges);
     if (nombreJuste) {
       unitaire = revientUnitaire(revient, nombre);
@@ -117,6 +199,10 @@ function mettreAJour() {
 }
 
 afficherIngredients();
+element("ouvrir-panneau").addEventListener("click", ouvrirPanneau);
+element("annuler").addEventListener("click", () => element("panneau").close());
+element("formulaire-ingredient").addEventListener("submit", ajouterIngredient);
+element("formulaire-ingredient").addEventListener("change", adapterPanneau);
 document.addEventListener("input", mettreAJour);
 document.addEventListener("change", mettreAJour);
 mettreAJour();

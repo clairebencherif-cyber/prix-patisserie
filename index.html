@@ -27,9 +27,10 @@
     <section class="carte">
       <h2>Ingrédients</h2>
 
+      <p class="liste-vide" id="liste-vide">Aucun ingrédient pour l'instant.</p>
       <ul class="ingredients" id="liste-ingredients"></ul>
 
-      <button type="button" class="bouton bouton-secondaire">+ Ajouter un ingrédient</button>
+      <button type="button" class="bouton bouton-secondaire" id="ouvrir-panneau">+ Ajouter un ingrédient</button>
     </section>
 
     <section class="carte">
@@ -79,6 +80,42 @@
   </main>
 
   <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
+
+  <!-- Le panneau « Nouvel ingrédient », affiché par-dessus la recette -->
+  <dialog class="panneau" id="panneau" aria-labelledby="titre-panneau">
+    <form id="formulaire-ingredient" autocomplete="off">
+      <h2 id="titre-panneau">Nouvel ingrédient</h2>
+
+      <label for="ingredient-saisi">Nom de l'ingrédient</label>
+      <input type="text" id="ingredient-saisi" placeholder="Ex. Farine">
+
+      <fieldset>
+        <legend>Acheté</legend>
+        <div class="choix">
+          <label><input type="radio" name="mode" value="kilo" checked><span>Au kilo</span></label>
+          <label><input type="radio" name="mode" value="litre"><span>Au litre</span></label>
+          <label><input type="radio" name="mode" value="lot"><span>Par lot</span></label>
+        </div>
+      </fieldset>
+
+      <div id="bloc-lot" hidden>
+        <label for="taille-lot">Nombre de pièces dans le lot</label>
+        <input type="text" id="taille-lot" inputmode="numeric" placeholder="Ex. 6">
+      </div>
+
+      <label for="prix-achat" id="libelle-prix-achat">Prix du kilo (CHF)</label>
+      <input type="text" id="prix-achat" inputmode="decimal" placeholder="Ex. 2.50">
+
+      <label for="quantite" id="libelle-quantite">Quantité utilisée (g)</label>
+      <input type="text" id="quantite" inputmode="decimal" placeholder="Ex. 250">
+
+      <p class="message alerte" id="erreur-ingredient" role="alert" hidden></p>
+
+      <button type="submit" class="bouton">Ajouter</button>
+      <button type="button" class="bouton bouton-secondaire" id="annuler">Annuler</button>
+    </form>
+  </dialog>
+
   <script src="calculs.js"></script>
   <script src="app.js"></script>
 

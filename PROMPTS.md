@@ -56,3 +56,7 @@ Deux éléments ne doivent apparaître nulle part dans le dépôt : le nom comme
 ```text
 Vas-y. Ne supprime aucune sauvegarde sans mon accord et n'envoie rien sur GitHub. À la fin, montre-moi le résultat de chaque vérification, simplement.
 ```
+
+```text
+Lis SPEC.md et le plan de l'écran Recette. Construis uniquement l'étape 4 : le panneau pour créer un ingrédient. Les lignes d'exemple disparaissent et le total se met à jour avec les ingrédients ajoutés.
+```
