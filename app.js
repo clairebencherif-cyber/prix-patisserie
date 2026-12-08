@@ -60,15 +60,47 @@ function afficherIngredients() {
       morceau.textContent = texte;
       item.append(morceau);
     }
+    const actions = document.createElement("div");
+    actions.className = "ingredient-actions";
+    actions.append(
+      boutonLigne("Modifier", ligne, ouvrirPanneau),
+      boutonLigne("Retirer", ligne, retirerLigne)
+    );
+    item.append(actions);
     element("liste-ingredients").append(item);
   }
   element("liste-vide").hidden = lignes.length > 0;
 }
 
+// Un petit bouton « Modifier » ou « Retirer » sous une ligne
+function boutonLigne(texte, ligne, action) {
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.className = "bouton-ligne";
+  bouton.textContent = texte;
+  bouton.setAttribute("aria-label", texte + " " + ligne.ingredient.nom);
+  bouton.addEventListener("click", () => action(ligne));
+  return bouton;
+}
+
+// Toute suppression demande une confirmation
+function retirerLigne(ligne) {
+  const question = "Retirer « " + ligne.ingredient.nom + " » de la recette ?\n" +
+    "L'ingrédient reste dans « Mes ingrédients ».";
+  if (!confirm(question)) return;
+  lignes.splice(lignes.indexOf(ligne), 1);
+  afficherIngredients();
+  mettreAJour();
+}
+
 // ===== Le panneau « Ajouter un ingrédient » =====
 
-// L'ingrédient connu qui correspond au nom du champ (ou null)
+// L'ingrédient connu qui correspond au nom du champ (ou null).
+// Quand on modifie une ligne : les valeurs de cette ligne.
 let reconnu = null;
+
+// La ligne en cours de modification (null quand on ajoute)
+let ligneModifiee = null;
 
 // « Farine » et « farine » sont le même ingrédient
 function chercherIngredient(nom) {
@@ -142,14 +174,35 @@ function adapterPanneau() {
   element("bloc-lot").hidden = mode !== "lot";
 }
 
-function ouvrirPanneau() {
+// Sans argument : ajouter. Avec une ligne : la modifier.
+function ouvrirPanneau(ligne = null) {
   element("formulaire-ingredient").reset();
   element("erreur-ingredient").hidden = true;
   element("info-connu").hidden = true;
   reconnu = null;
+  ligneModifiee = ligne;
   remplirConnus();
+
+  element("titre-panneau").textContent = ligne ? "Modifier la ligne" : "Ajouter un ingrédient";
+  element("valider").textContent = ligne ? "Valider" : "Ajouter";
+  element("bloc-nom").hidden = ligne !== null;
+  element("nom-ligne").hidden = ligne === null;
+
+  if (ligne) {
+    // On reprend les valeurs de la ligne, pas le dernier prix de l'ingrédient
+    element("nom-ligne").textContent = ligne.ingredient.nom;
+    element("ingredient-saisi").value = ligne.ingredient.nom;
+    choisirMode(ligne.mode);
+    element("taille-lot").value = ligne.tailleLot ?? "";
+    element("prix-achat").value = textePrix(ligne.prix);
+    element("quantite").value = ligne.quantite;
+    reconnu = { mode: ligne.mode, dernierPrix: ligne.prix };
+  }
+
   adapterPanneau();
   element("panneau").showModal();
+  // En modification, le contour se place sur le mode choisi, pas sur « Au kilo »
+  if (ligne) document.querySelector('input[name="mode"]:checked').focus();
 }
 
 // Montre le message et place le curseur dans le champ à corriger
@@ -157,6 +210,21 @@ function refuser(texte, id) {
   element("erreur-ingredient").textContent = texte;
   element("erreur-ingredient").hidden = false;
   element(id).focus();
+}
+
+// Le dernier prix de l'ingrédient ne change que si elle modifie le prix.
+// Corriger la quantité d'une ancienne ligne ne doit pas ramener l'ancien prix.
+function modifierLigne(ligne, valeurs) {
+  const { ingredient } = ligne;
+  const { mode, tailleLot, prix } = valeurs;
+
+  if (prix !== ligne.prix || mode !== ligne.mode) {
+    Object.assign(ingredient, { mode, tailleLot, dernierPrix: prix });
+  } else if (ingredient.dernierPrix === ligne.prix && ingredient.mode === ligne.mode &&
+             ingredient.tailleLot === ligne.tailleLot) {
+    ingredient.tailleLot = tailleLot; // correction de la taille du lot
+  }
+  Object.assign(ligne, valeurs);
 }
 
 function ajouterIngredient(evenement) {
@@ -175,17 +243,21 @@ function ajouterIngredient(evenement) {
   if (prix === null || !(prix >= 0)) return refuser("Indiquez le prix, à partir de 0.", "prix-achat");
   if (!(quantite > 0)) return refuser("La quantité utilisée doit être supérieure à zéro.", "quantite");
 
-  // Un ingrédient connu n'est pas créé deux fois : on retient ses nouvelles
-  // valeurs. Si elle n'a pas touché au prix prérempli, il reste le même.
-  let ingredient = chercherIngredient(nom);
-  if (ingredient) {
-    Object.assign(ingredient, { mode, tailleLot, dernierPrix: prix });
+  if (ligneModifiee) {
+    modifierLigne(ligneModifiee, { quantite, prix, mode, tailleLot });
   } else {
-    ingredient = { nom, mode, tailleLot, dernierPrix: prix };
-    ingredients.push(ingredient);
+    // Un ingrédient connu n'est pas créé deux fois : on retient ses nouvelles
+    // valeurs. Si elle n'a pas touché au prix prérempli, il reste le même.
+    let ingredient = chercherIngredient(nom);
+    if (ingredient) {
+      Object.assign(ingredient, { mode, tailleLot, dernierPrix: prix });
+    } else {
+      ingredient = { nom, mode, tailleLot, dernierPrix: prix };
+      ingredients.push(ingredient);
+    }
+    // La ligne garde sa propre copie du prix : un prix saisi plus tard ne la change pas
+    lignes.push({ ingredient, quantite, prix, mode, tailleLot });
   }
-  // La ligne garde sa propre copie du prix : un prix saisi plus tard ne la change pas
-  lignes.push({ ingredient, quantite, prix, mode, tailleLot });
 
   element("panneau").close();
   afficherIngredients();
@@ -263,7 +335,7 @@ function mettreAJour() {
 }
 
 afficherIngredients();
-element("ouvrir-panneau").addEventListener("click", ouvrirPanneau);
+element("ouvrir-panneau").addEventListener("click", () => ouvrirPanneau());
 element("annuler").addEventListener("click", () => element("panneau").close());
 element("formulaire-ingredient").addEventListener("submit", ajouterIngredient);
 element("ingredient-saisi").addEventListener("input", reconnaitre);

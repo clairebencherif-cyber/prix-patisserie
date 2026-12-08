@@ -225,6 +225,33 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   overflow-wrap: anywhere; /* un nom très long passe à la ligne */
 }
 
+.ingredient-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bouton-ligne {
+  min-height: 44px; /* assez grand pour le doigt */
+  padding: 0 18px;
+  background: var(--carte);
+  border: 1px solid var(--dore);
+  border-radius: var(--arrondi-bouton);
+  color: var(--bordeaux);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nom-ligne {
+  margin: 0 0 20px;
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .liste-vide {
   margin: 0 0 24px;
   text-align: center;

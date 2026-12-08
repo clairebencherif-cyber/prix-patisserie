@@ -64,3 +64,7 @@ Lis SPEC.md et le plan de l'écran Recette. Construis uniquement l'étape 4 : le
 ```text
 Construis uniquement l'étape 5 du plan : la réutilisation d'un ingrédient, avec son dernier prix et sa taille de lot préremplis.
 ```
+
+```text
+Construis uniquement l'étape 6 du plan : modifier ou retirer une ligne d'ingrédient, avec une confirmation avant chaque suppression.
+```

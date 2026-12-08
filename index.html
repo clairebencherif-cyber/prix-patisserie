@@ -86,14 +86,19 @@
     <form id="formulaire-ingredient" autocomplete="off">
       <h2 id="titre-panneau">Ajouter un ingrédient</h2>
 
-      <!-- La liste n'apparaît que s'il y a déjà des ingrédients -->
-      <div id="bloc-connus" hidden>
-        <label for="connus">Mes ingrédients</label>
-        <select id="connus"></select>
-      </div>
+      <!-- Quand on modifie une ligne, son nom s'affiche ici et le bloc suivant est caché -->
+      <p class="nom-ligne" id="nom-ligne" hidden></p>
 
-      <label for="ingredient-saisi">Nom de l'ingrédient</label>
-      <input type="text" id="ingredient-saisi" placeholder="Ex. Farine">
+      <div id="bloc-nom">
+        <!-- La liste n'apparaît que s'il y a déjà des ingrédients -->
+        <div id="bloc-connus" hidden>
+          <label for="connus">Mes ingrédients</label>
+          <select id="connus"></select>
+        </div>
+
+        <label for="ingredient-saisi">Nom de l'ingrédient</label>
+        <input type="text" id="ingredient-saisi" placeholder="Ex. Farine">
+      </div>
 
       <p class="message" id="info-connu" role="status" hidden>Dernier prix prérempli, modifiable.</p>
 
@@ -119,7 +124,7 @@
 
       <p class="message alerte" id="erreur-ingredient" role="alert" hidden></p>
 
-      <button type="submit" class="bouton">Ajouter</button>
+      <button type="submit" class="bouton" id="valider">Ajouter</button>
       <button type="button" class="bouton bouton-secondaire" id="annuler">Annuler</button>
     </form>
   </dialog>
