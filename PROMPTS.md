@@ -108,3 +108,7 @@ Construis uniquement l'étape 2 du plan : la navigation entre la liste et la rec
 ```text
 Oui : corrige le défaut de la recette introuvable, répare la simulation et relance-la, sans lancer de navigateur et sans toucher à mes données. Si un échec vient de la simulation, montre-moi pourquoi. Dis-moi clairement ce qui reste non vérifié.
 ```
+
+```text
+Construis uniquement l'étape 3 du plan : la suppression d'une recette, avec confirmation. Ne lance aucun test dans mon navigateur.
+```

@@ -54,6 +54,12 @@ function enregistrerRecette(recette) {
   });
 }
 
+function supprimerRecette(id) {
+  return modifierDonnees(donnees => {
+    donnees.recettes = donnees.recettes.filter(r => r.id !== id);
+  });
+}
+
 // La date du jour sur l'appareil, par exemple « 2026-12-08 »
 function aujourdHui() {
   const d = new Date();

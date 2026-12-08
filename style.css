@@ -366,6 +366,14 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   cursor: pointer;
 }
 
+.bouton[hidden] {
+  display: none;
+}
+
+#supprimer {
+  margin-top: 12px;
+}
+
 .bouton-secondaire {
   background: var(--carte);
   color: var(--bordeaux);

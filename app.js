@@ -327,7 +327,7 @@ function mettreAJour() {
   element("message").classList.toggle("alerte", alerte);
 }
 
-// ===== La recette : enregistrer, rouvrir, quitter =====
+// ===== La recette : enregistrer, rouvrir, supprimer, quitter =====
 
 let recetteId = null;    // null tant que la recette n'a jamais été enregistrée
 let dateRecette = null;  // la date du premier enregistrement
@@ -373,6 +373,8 @@ function remplirPage(recette) {
   element("sous-titre").textContent = recette
     ? "Recette enregistrée le " + dateLisible(recette.date)
     : "Nouvelle recette";
+
+  element("supprimer").hidden = recetteId === null; // rien à supprimer sinon
 
   afficherIngredients();
   mettreAJour();
@@ -442,6 +444,20 @@ function enregistrer() {
   direEnregistrement("Recette enregistrée.", false);
 }
 
+// Toute suppression demande une confirmation
+function supprimer() {
+  // Le nom enregistré, même si elle vient de le changer sans enregistrer
+  const nom = lireDonnees()?.recettes.find(r => r.id === recetteId)?.nom ?? element("nom").value;
+  const question = "Supprimer la recette « " + nom + " » ?\n" +
+    "Cette action est définitive. Les ingrédients restent dans « Mes ingrédients ».";
+  if (!confirm(question)) return;
+  if (!supprimerRecette(recetteId)) {
+    return direEnregistrement("La recette n'a pas pu être supprimée sur cet appareil.", true);
+  }
+  departAccepte = true; // plus rien à perdre : pas d'autre question
+  location.replace("index.html");
+}
+
 // Vrai quand elle a déjà accepté de quitter : on ne redemande pas
 let departAccepte = false;
 
@@ -484,6 +500,7 @@ function ouvrirApplication() {
 }
 
 element("enregistrer").addEventListener("click", enregistrer);
+element("supprimer").addEventListener("click", supprimer);
 element("retour").addEventListener("click", quitter);
 window.addEventListener("beforeunload", avantDePartir);
 window.addEventListener("pageshow", () => { departAccepte = false; });
