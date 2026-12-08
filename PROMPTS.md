@@ -40,3 +40,11 @@ Ouvre index.html dans mon navigateur
 ```text
 Construis uniquement l'étape 2 du plan : les calculs, dans un fichier à part, et la page verification.html. Explique-moi simplement comment lire le fichier des calculs.
 ```
+
+```text
+Explique-moi comme à une débutante la fonction qui arrondit le prix aux 5 centimes, ligne par ligne, et pourquoi le cas à 3.10 était un piège. Ne modifie pas le code.
+```
+
+```text
+Construis uniquement l'étape 3 du plan : charges, nombre d'unités, coefficient et résultats en direct, avec les alertes. Dans l'application, affiche les montants avec deux décimales, sans arrondir les calculs intermédiaires.
+```

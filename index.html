@@ -27,24 +27,7 @@
     <section class="carte">
       <h2>Ingrédients</h2>
 
-      <!-- Lignes d'exemple inventées, pour juger l'apparence (remplacées à l'étape 4) -->
-      <ul class="ingredients">
-        <li>
-          <span class="ingredient-nom">Farine</span>
-          <span class="ingredient-cout">— CHF</span>
-          <span class="ingredient-detail">250 g · 2.00 CHF le kilo</span>
-        </li>
-        <li>
-          <span class="ingredient-nom">Beurre</span>
-          <span class="ingredient-cout">— CHF</span>
-          <span class="ingredient-detail">125 g · 14.00 CHF le kilo</span>
-        </li>
-        <li>
-          <span class="ingredient-nom">Œufs</span>
-          <span class="ingredient-cout">— CHF</span>
-          <span class="ingredient-detail">2 pièces · 4.20 CHF les 6</span>
-        </li>
-      </ul>
+      <ul class="ingredients" id="liste-ingredients"></ul>
 
       <button type="button" class="bouton bouton-secondaire">+ Ajouter un ingrédient</button>
     </section>
@@ -55,7 +38,7 @@
       <label for="charges">Charges (CHF)</label>
       <input type="text" id="charges" inputmode="decimal" value="3.00">
 
-      <label for="unites">Nombre</label>
+      <label for="unites" id="libelle-nombre">Nombre de parts</label>
       <div class="deux-colonnes">
         <input type="text" id="unites" inputmode="numeric" placeholder="Ex. 8">
         <select id="type-unite" aria-label="Pièces ou parts">
@@ -78,14 +61,16 @@
     <section class="carte carte-resultats">
       <h2>Le prix</h2>
 
-      <p class="prix-libelle">Prix de vente par unité</p>
-      <p class="prix">— CHF</p>
+      <p class="message" id="message" role="status" hidden></p>
+
+      <p class="prix-libelle" id="libelle-prix">Prix de vente par part</p>
+      <p class="prix" id="prix">— CHF</p>
 
       <dl>
-        <div><dt>Prix de revient</dt><dd>— CHF</dd></div>
-        <div><dt>Revient unitaire</dt><dd>— CHF</dd></div>
-        <div><dt>Reste par unité</dt><dd>— CHF</dd></div>
-        <div><dt>Reste total</dt><dd>— CHF</dd></div>
+        <div><dt>Prix de revient</dt><dd id="revient">— CHF</dd></div>
+        <div><dt id="libelle-unitaire">Revient par part</dt><dd id="unitaire">— CHF</dd></div>
+        <div><dt id="libelle-reste">Reste par part</dt><dd id="reste">— CHF</dd></div>
+        <div><dt>Reste total</dt><dd id="total">— CHF</dd></div>
       </dl>
     </section>
 
@@ -94,6 +79,8 @@
   </main>
 
   <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
+  <script src="calculs.js"></script>
+  <script src="app.js"></script>
 
 </body>
 </html>
