@@ -112,3 +112,7 @@ Oui : corrige le défaut de la recette introuvable, répare la simulation et rel
 ```text
 Construis uniquement l'étape 3 du plan : la suppression d'une recette, avec confirmation. Ne lance aucun test dans mon navigateur.
 ```
+
+```text
+Avant la mise en ligne, ajoute sur toutes les pages HTML la balise qui demande aux moteurs de recherche de ne pas les indexer (noindex). Ne change rien d'autre et ne lance aucun test dans mon navigateur.
+```
