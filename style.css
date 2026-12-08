@@ -230,7 +230,7 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   text-align: center;
 }
 
-/* ===== Panneau « Nouvel ingrédient » ===== */
+/* ===== Panneau « Ajouter un ingrédient » ===== */
 /* Sur téléphone, il monte depuis le bas de l'écran */
 .panneau {
   width: 100%;
@@ -249,6 +249,7 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
 }
 
 .panneau input[type="text"],
+.panneau select,
 .panneau fieldset {
   margin-bottom: 20px;
 }

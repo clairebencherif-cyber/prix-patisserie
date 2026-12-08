@@ -60,3 +60,7 @@ Vas-y. Ne supprime aucune sauvegarde sans mon accord et n'envoie rien sur GitHub
 ```text
 Lis SPEC.md et le plan de l'écran Recette. Construis uniquement l'étape 4 : le panneau pour créer un ingrédient. Les lignes d'exemple disparaissent et le total se met à jour avec les ingrédients ajoutés.
 ```
+
+```text
+Construis uniquement l'étape 5 du plan : la réutilisation d'un ingrédient, avec son dernier prix et sa taille de lot préremplis.
+```

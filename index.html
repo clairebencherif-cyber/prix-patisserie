@@ -81,13 +81,21 @@
 
   <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
 
-  <!-- Le panneau « Nouvel ingrédient », affiché par-dessus la recette -->
+  <!-- Le panneau « Ajouter un ingrédient », affiché par-dessus la recette -->
   <dialog class="panneau" id="panneau" aria-labelledby="titre-panneau">
     <form id="formulaire-ingredient" autocomplete="off">
-      <h2 id="titre-panneau">Nouvel ingrédient</h2>
+      <h2 id="titre-panneau">Ajouter un ingrédient</h2>
+
+      <!-- La liste n'apparaît que s'il y a déjà des ingrédients -->
+      <div id="bloc-connus" hidden>
+        <label for="connus">Mes ingrédients</label>
+        <select id="connus"></select>
+      </div>
 
       <label for="ingredient-saisi">Nom de l'ingrédient</label>
       <input type="text" id="ingredient-saisi" placeholder="Ex. Farine">
+
+      <p class="message" id="info-connu" role="status" hidden>Dernier prix prérempli, modifiable.</p>
 
       <fieldset>
         <legend>Acheté</legend>

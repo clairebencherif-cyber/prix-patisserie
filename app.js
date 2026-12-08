@@ -65,7 +65,64 @@ function afficherIngredients() {
   element("liste-vide").hidden = lignes.length > 0;
 }
 
-// ===== Le panneau « Nouvel ingrédient » =====
+// ===== Le panneau « Ajouter un ingrédient » =====
+
+// L'ingrédient connu qui correspond au nom du champ (ou null)
+let reconnu = null;
+
+// « Farine » et « farine » sont le même ingrédient
+function chercherIngredient(nom) {
+  const cherche = nom.trim().toLocaleLowerCase("fr");
+  return ingredients.find(i => i.nom.toLocaleLowerCase("fr") === cherche) ?? null;
+}
+
+// Le prix tel qu'on l'écrit dans le champ : « 4.20 », sans jamais arrondir
+function textePrix(prix) {
+  return Number(prix.toFixed(2)) === prix ? prix.toFixed(2) : String(prix);
+}
+
+function choisirMode(mode) {
+  document.querySelector('input[name="mode"][value="' + mode + '"]').checked = true;
+}
+
+// Remplit la liste « Mes ingrédients », par ordre alphabétique
+function remplirConnus() {
+  const noms = ingredients.map(i => i.nom).sort((a, b) => a.localeCompare(b, "fr"));
+  element("connus").replaceChildren(
+    new Option("— Un nouvel ingrédient —", ""),
+    ...noms.map(nom => new Option(nom))
+  );
+  element("bloc-connus").hidden = ingredients.length === 0;
+}
+
+// Appelée quand le nom change : préremplit les champs d'un ingrédient connu
+function reconnaitre() {
+  const trouve = chercherIngredient(element("ingredient-saisi").value);
+  element("connus").value = trouve ? trouve.nom : "";
+  element("info-connu").hidden = trouve === null;
+  if (trouve === reconnu) return; // rien de nouveau : on garde ce qu'elle a saisi
+
+  // Si le nom ne correspond plus, on vide ce qui avait été prérempli.
+  // La quantité n'est jamais touchée.
+  choisirMode(trouve ? trouve.mode : "kilo");
+  element("taille-lot").value = trouve?.tailleLot ?? "";
+  element("prix-achat").value = trouve ? textePrix(trouve.dernierPrix) : "";
+  reconnu = trouve;
+  adapterPanneau();
+}
+
+// Un prix au kilo n'a pas de sens pour un lot : si elle change le mode d'achat
+// d'un ingrédient connu, on retire le prix prérempli (pas un prix qu'elle a tapé).
+function changerMode() {
+  if (reconnu) {
+    const ancien = textePrix(reconnu.dernierPrix);
+    const champ = element("prix-achat");
+    if (champ.value === ancien || champ.value === "") {
+      champ.value = lireMode() === reconnu.mode ? ancien : "";
+    }
+  }
+  adapterPanneau();
+}
 
 function lireMode() {
   return document.querySelector('input[name="mode"]:checked').value;
@@ -88,6 +145,9 @@ function adapterPanneau() {
 function ouvrirPanneau() {
   element("formulaire-ingredient").reset();
   element("erreur-ingredient").hidden = true;
+  element("info-connu").hidden = true;
+  reconnu = null;
+  remplirConnus();
   adapterPanneau();
   element("panneau").showModal();
 }
@@ -108,19 +168,23 @@ function ajouterIngredient(evenement) {
   const prix = lire("prix-achat");
   const quantite = lire("quantite");
 
-  // « Farine » et « farine » sont le même ingrédient
-  const existe = ingredients.some(i => i.nom.toLocaleLowerCase("fr") === nom.toLocaleLowerCase("fr"));
-
   if (nom === "") return refuser("Indiquez le nom de l'ingrédient.", "ingredient-saisi");
-  if (existe) return refuser("Cet ingrédient existe déjà.", "ingredient-saisi");
   if (mode === "lot" && !(Number.isInteger(tailleLot) && tailleLot > 0)) {
     return refuser("Indiquez le nombre de pièces du lot (un nombre entier).", "taille-lot");
   }
   if (prix === null || !(prix >= 0)) return refuser("Indiquez le prix, à partir de 0.", "prix-achat");
   if (!(quantite > 0)) return refuser("La quantité utilisée doit être supérieure à zéro.", "quantite");
 
-  const ingredient = { nom, mode, tailleLot, dernierPrix: prix };
-  ingredients.push(ingredient);
+  // Un ingrédient connu n'est pas créé deux fois : on retient ses nouvelles
+  // valeurs. Si elle n'a pas touché au prix prérempli, il reste le même.
+  let ingredient = chercherIngredient(nom);
+  if (ingredient) {
+    Object.assign(ingredient, { mode, tailleLot, dernierPrix: prix });
+  } else {
+    ingredient = { nom, mode, tailleLot, dernierPrix: prix };
+    ingredients.push(ingredient);
+  }
+  // La ligne garde sa propre copie du prix : un prix saisi plus tard ne la change pas
   lignes.push({ ingredient, quantite, prix, mode, tailleLot });
 
   element("panneau").close();
@@ -202,7 +266,14 @@ afficherIngredients();
 element("ouvrir-panneau").addEventListener("click", ouvrirPanneau);
 element("annuler").addEventListener("click", () => element("panneau").close());
 element("formulaire-ingredient").addEventListener("submit", ajouterIngredient);
-element("formulaire-ingredient").addEventListener("change", adapterPanneau);
+element("ingredient-saisi").addEventListener("input", reconnaitre);
+element("connus").addEventListener("change", () => {
+  element("ingredient-saisi").value = element("connus").value;
+  reconnaitre();
+});
+for (const radio of document.querySelectorAll('input[name="mode"]')) {
+  radio.addEventListener("change", changerMode);
+}
 document.addEventListener("input", mettreAJour);
 document.addEventListener("change", mettreAJour);
 mettreAJour();
