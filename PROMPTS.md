@@ -36,3 +36,7 @@ N'affiche aucune coordonnée : ni téléphone, ni e-mail, ni réseau social, ni 
 ```text
 Ouvre index.html dans mon navigateur
 ```
+
+```text
+Construis uniquement l'étape 2 du plan : les calculs, dans un fichier à part, et la page verification.html. Explique-moi simplement comment lire le fichier des calculs.
+```

@@ -271,3 +271,41 @@ dd {
   margin: 0;
   font-weight: 700;
 }
+
+/* ===== Page de vérification ===== */
+.bilan {
+  text-align: center;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0 0 12px;
+  color: var(--bordeaux);
+  font-size: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 8px 6px 8px 0;
+  border-bottom: 1px solid var(--dore);
+  text-align: left;
+}
+
+.carte input + label {
+  margin-top: 16px;
+}
+
+.carte input + dl {
+  margin-top: 20px;
+}
+
+td:nth-child(2),
+td:nth-child(3) {
+  white-space: nowrap;
+}

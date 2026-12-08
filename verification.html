@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification des calculs · Mes prix</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <h1>Mes prix</h1>
+    <p class="separateur" aria-hidden="true">♥&#xFE0E;</p>
+    <p class="sous-titre">Vérification des calculs</p>
+  </header>
+
+  <main>
+    <p class="bilan" id="bilan">Les calculs n'ont pas pu être lancés.</p>
+
+    <div id="cas"></div>
+
+    <section class="carte">
+      <h2>Un ingrédient</h2>
+      <label for="quantite">Quantité utilisée (g, ml ou pièces)</label>
+      <input type="text" id="quantite" inputmode="decimal" value="250">
+      <label for="prix-achat">Prix d'achat (CHF)</label>
+      <input type="text" id="prix-achat" inputmode="decimal" value="2.00">
+      <label for="quantite-achetee">Quantité achetée (1000 au kilo ou au litre)</label>
+      <input type="text" id="quantite-achetee" inputmode="decimal" value="1000">
+      <dl><div><dt>Coût</dt><dd id="essai-cout"></dd></div></dl>
+    </section>
+
+    <section class="carte">
+      <h2>Un prix de vente</h2>
+      <label for="ingredients">Total des ingrédients (CHF)</label>
+      <input type="text" id="ingredients" inputmode="decimal" value="12.40">
+      <label for="essai-charges">Charges (CHF)</label>
+      <input type="text" id="essai-charges" inputmode="decimal" value="3.00">
+      <label for="nombre">Nombre de pièces ou de parts</label>
+      <input type="text" id="nombre" inputmode="numeric" value="8">
+      <label for="coefficient">Coefficient</label>
+      <input type="text" id="coefficient" inputmode="decimal" value="3">
+      <dl>
+        <div><dt>Prix de revient</dt><dd id="essai-revient"></dd></div>
+        <div><dt>Revient unitaire</dt><dd id="essai-unitaire"></dd></div>
+        <div><dt>Avant arrondi</dt><dd id="essai-exact"></dd></div>
+        <div><dt>Prix conseillé</dt><dd id="essai-conseille"></dd></div>
+        <div><dt>Reste par unité</dt><dd id="essai-reste"></dd></div>
+        <div><dt>Reste total</dt><dd id="essai-total"></dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <script src="calculs.js"></script>
+  <script>
+    // Affiche au moins 2 décimales, et jusqu'à 3 (pour voir 1.925)
+    function montant(valeur) {
+      return valeur.toLocaleString("en-US", {
+        minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false
+      }) + " CHF";
+    }
+
+    // --- Les cas vérifiés automatiquement ---
+    // Les valeurs "attendues" sont écrites à la main, d'après SPEC.md.
+    let erreurs = 0;
+    let verifications = 0;
+
+    function afficherCas(titre, lignes) {
+      const carte = document.createElement("section");
+      carte.className = "carte";
+      let html = "<h3>" + titre + "</h3><table><tr><th>Calcul</th><th>Attendu</th><th>Obtenu</th><th></th></tr>";
+      for (const [nom, attendu, obtenu] of lignes) {
+        const juste = Math.abs(attendu - obtenu) < 0.000001;
+        verifications++;
+        if (!juste) erreurs++;
+        html += "<tr><td>" + nom + "</td><td>" + montant(attendu) + "</td><td>" + montant(obtenu) +
+          "</td><td>" + (juste ? "✅" : "❌") + "</td></tr>";
+      }
+      carte.innerHTML = html + "</table>";
+      document.getElementById("cas").append(carte);
+    }
+
+    afficherCas("Coût des ingrédients", [
+      ["250 g à 2.00 le kilo", 0.50, coutIngredient(250, 2.00, 1000)],
+      ["200 ml à 3.00 le litre", 0.60, coutIngredient(200, 3.00, 1000)],
+      ["2 œufs à 4.20 les 6", 1.40, coutIngredient(2, 4.20, 6)]
+    ]);
+
+    const revient = prixDeRevient([12.40], 3.00);
+    const unitaire = revientUnitaire(revient, 8);
+    const prix = prixConseille(unitaire, 3);
+    afficherCas("Exemple de SPEC.md : 12.40 + 3.00, 8 parts, × 3", [
+      ["Prix de revient", 15.40, revient],
+      ["Revient unitaire", 1.925, unitaire],
+      ["Prix conseillé", 5.80, prix],
+      ["Reste par unité", 3.875, resteParUnite(prix, unitaire)],
+      ["Reste total", 31.00, resteTotal(prix, 8, revient)]
+    ]);
+
+    function conseillePour(ingredients) {
+      return prixConseille(revientUnitaire(prixDeRevient([ingredients], 3.00), 6), 3);
+    }
+    afficherCas("Arrondi : charges 3.00, 6 parts, × 3", [
+      ["Ingrédients 5.80 : tombe juste", 4.40, conseillePour(5.80)],
+      ["Ingrédients 3.20 : tombe juste (piège)", 3.10, conseillePour(3.20)],
+      ["Ingrédients 5.82 : 4.41 monte", 4.45, conseillePour(5.82)]
+    ]);
+
+    document.getElementById("bilan").textContent = erreurs === 0
+      ? "✅ " + verifications + " vérifications réussies"
+      : "❌ " + erreurs + " erreur(s) sur " + verifications + " vérifications";
+
+    // --- Tes propres essais ---
+    // Accepte la virgule ou le point. Un champ vide ou incorrect donne NaN.
+    function lire(id) {
+      const texte = document.getElementById(id).value.trim().replace(",", ".");
+      return texte === "" ? NaN : Number(texte);
+    }
+
+    function ecrire(id, valeur) {
+      document.getElementById(id).textContent = Number.isFinite(valeur) ? montant(valeur) : "—";
+    }
+
+    function essayer() {
+      const achetee = lire("quantite-achetee");
+      ecrire("essai-cout", achetee > 0 ? coutIngredient(lire("quantite"), lire("prix-achat"), achetee) : NaN);
+
+      // Le nombre d'unités doit être supérieur à zéro
+      const nombre = lire("nombre") > 0 ? lire("nombre") : NaN;
+      const revient = prixDeRevient([lire("ingredients")], lire("essai-charges"));
+      const unitaire = revientUnitaire(revient, nombre);
+      const prix = prixConseille(unitaire, lire("coefficient"));
+      ecrire("essai-revient", revient);
+      ecrire("essai-unitaire", unitaire);
+      ecrire("essai-exact", unitaire * lire("coefficient"));
+      ecrire("essai-conseille", prix);
+      ecrire("essai-reste", resteParUnite(prix, unitaire));
+      ecrire("essai-total", resteTotal(prix, nombre, revient));
+    }
+
+    document.addEventListener("input", essayer);
+    essayer();
+  </script>
+
+</body>
+</html>
