@@ -10,17 +10,6 @@ function element(id) {
   return document.getElementById(id);
 }
 
-// Deux décimales, pour l'affichage seulement : les calculs gardent tout.
-const deuxDecimales = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false
-});
-
-function montant(valeur) {
-  if (valeur === null) return "— CHF";
-  const texte = deuxDecimales.format(valeur);
-  return (texte === "-0.00" ? "0.00" : texte) + " CHF";
-}
-
 // Lit un champ : accepte la virgule ou le point.
 // Rend null si le champ est vide, NaN si ce n'est pas un nombre.
 function lire(id) {
@@ -301,7 +290,7 @@ function mettreAJour() {
     if (nombreJuste) {
       unitaire = revientUnitaire(revient, nombre);
       if (coefficientJuste) {
-        prix = prixConseille(unitaire, coefficient);
+        prix = prixDeVente({ lignes, charges, nombre, coefficient });
         reste = resteParUnite(prix, unitaire);
         total = resteTotal(prix, nombre, revient);
       }

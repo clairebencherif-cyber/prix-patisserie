@@ -257,6 +257,57 @@ fieldset:has(#coefficient-autre:checked) #coefficient-libre {
   text-align: center;
 }
 
+/* ===== Liste des recettes ===== */
+.recettes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nom et date à gauche, prix et unité à droite */
+.recettes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--dore);
+}
+
+.recettes li:first-child {
+  padding-top: 0;
+}
+
+.recettes li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.carte .liste-vide:has(+ .recettes:empty) {
+  margin-bottom: 0;
+}
+
+.recette-nom {
+  min-width: 0;
+  overflow-wrap: anywhere; /* un nom très long passe à la ligne */
+  font-weight: 700;
+}
+
+.recette-prix {
+  color: var(--bordeaux);
+  font-weight: 700;
+  text-align: right;
+}
+
+.recette-date,
+.recette-unite {
+  font-size: 0.9rem;
+}
+
+.recette-unite {
+  text-align: right;
+}
+
 /* ===== Panneau « Ajouter un ingrédient » ===== */
 /* Sur téléphone, il monte depuis le bas de l'écran */
 .panneau {

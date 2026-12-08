@@ -84,3 +84,19 @@ Interdis d'enregistrer une recette sans ingrédient, avec un message clair.
 ```text
 Quand le nom ou le nombre de parts manque, affiche le message près du champ concerné, pour qu'il soit visible sur un petit téléphone.
 ```
+
+```text
+Lis SPEC.md et le code existant, puis propose un plan pour l'écran « Mes recettes ». Ne code rien.
+```
+
+```text
+Les choix me conviennent : étapes 1 à 3 maintenant, la recherche plus tard. Construis uniquement l'étape 1. Les recettes déjà enregistrées doivent apparaître dans la liste.
+```
+
+```text
+Dans mon Chrome, index.html affiche trois recettes que je n'ai pas créées : « Dernière ajoutée », « Biscuits aux amandes et à la fleur d'oranger de la maison » et « Exemple SPEC » (datée du 1er décembre). Mes recettes d'essai n'apparaissent pas. Cherche d'où viennent ces données : le code, ou une écriture dans le localStorage de mon navigateur pendant tes tests. Dis-moi exactement quelles commandes et quels tests tu as lancés, et si mes données ont été remplacées. Ne modifie et n'efface rien.
+```
+
+```text
+D'accord pour supprimer essai.html et ajouter mon dernier message à PROMPTS.md. Ajoute aussi cette règle à CLAUDE.md : « Ne lance jamais de test dans mon navigateur ni avec mes données sans me le demander d'abord. Si un test ne donne pas le résultat attendu, arrête-toi et dis-le-moi. » Ne change rien d'autre.
+```

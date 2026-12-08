@@ -44,6 +44,13 @@ function prixConseille(unitaire, coefficient) {
   return arrondir5Centimes(unitaire * coefficient);
 }
 
+// Le prix de vente d'une recette entière, pour une part ou une pièce.
+// L'écran « Recette » et la liste l'utilisent tous les deux.
+function prixDeVente(recette) {
+  const revient = prixDeRevient(recette.lignes.map(coutLigne), recette.charges);
+  return prixConseille(revientUnitaire(revient, recette.nombre), recette.coefficient);
+}
+
 // Reste par unité = prix retenu − revient unitaire
 function resteParUnite(prixRetenu, unitaire) {
   return prixRetenu - unitaire;

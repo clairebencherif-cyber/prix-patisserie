@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes recettes · Mes prix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <h1>Mes prix</h1>
+    <p class="separateur" aria-hidden="true">♥&#xFE0E;</p>
+    <p class="sous-titre">Mes recettes</p>
+  </header>
+
+  <main>
+    <section class="carte">
+      <p class="message alerte" id="erreur-lecture" role="alert" hidden>Les données enregistrées sur cet appareil ne peuvent pas être lues.</p>
+      <p class="liste-vide" id="liste-vide" hidden>Aucune recette enregistrée pour l'instant.</p>
+      <ul class="recettes" id="liste-recettes"></ul>
+    </section>
+  </main>
+
+  <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
+
+  <script src="calculs.js"></script>
+  <script src="stockage.js"></script>
+  <script src="affichage.js"></script>
+  <script src="liste.js"></script>
+
+</body>
+</html>
