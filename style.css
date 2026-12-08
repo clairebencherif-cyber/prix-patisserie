@@ -1,0 +1,273 @@
+/* ===== La charte : couleurs, polices et arrondis, à modifier ici seulement ===== */
+:root {
+  --bordeaux: #770916;
+  --texte: #450a0c;
+  --fond: #fde4dd;
+  --carte: #ffffff;
+  --dore: #c08a4a;
+
+  --police-titre: "Great Vibes", cursive;
+  --police-texte: "Quicksand", system-ui, sans-serif;
+
+  --arrondi-carte: 20px;
+  --arrondi-champ: 12px;
+  --arrondi-bouton: 999px;
+}
+
+/* ===== Base (pensée d'abord pour le téléphone) ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 32px 16px;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.entete,
+main,
+footer {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ===== Titres et cœurs ===== */
+h1,
+h2 {
+  margin: 0;
+  color: var(--bordeaux);
+  font-family: var(--police-titre);
+  font-weight: 400;
+  text-align: center;
+}
+
+h1 {
+  font-size: 3.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin-bottom: 20px;
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+
+.entete {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.sous-titre {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+/* Un petit cœur entre deux filets dorés */
+.separateur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px auto 12px;
+  color: var(--bordeaux);
+  font-size: 0.75rem;
+}
+
+.separateur::before,
+.separateur::after {
+  content: "";
+  width: 56px;
+  border-top: 1px solid var(--dore);
+}
+
+footer.separateur {
+  margin-top: 32px;
+}
+
+/* ===== Cartes ===== */
+.carte {
+  margin-bottom: 24px;
+  padding: 28px 22px;
+  background: var(--carte);
+  border: 1px solid var(--dore);
+  border-radius: var(--arrondi-carte);
+}
+
+/* ===== Champs ===== */
+label,
+legend {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  font: inherit; /* 16px : évite le zoom automatique sur iPhone */
+  color: inherit;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--carte);
+  border: 1px solid var(--dore);
+  border-radius: var(--arrondi-champ);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+.choix input:focus-visible + span {
+  outline: 3px solid var(--bordeaux);
+  outline-offset: 2px;
+}
+
+#charges {
+  margin-bottom: 20px;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ===== Choix du coefficient ===== */
+.choix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.choix label {
+  position: relative;
+  margin: 0;
+}
+
+.choix input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choix span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--dore);
+  border-radius: var(--arrondi-bouton);
+  cursor: pointer;
+}
+
+.choix input:checked + span {
+  background: var(--bordeaux);
+  border-color: var(--bordeaux);
+  color: var(--carte);
+}
+
+/* Le champ libre n'apparaît que si « Autre » est choisi */
+#coefficient-libre {
+  display: none;
+  margin-top: 12px;
+}
+
+fieldset:has(#coefficient-autre:checked) #coefficient-libre {
+  display: block;
+}
+
+/* ===== Liste des ingrédients ===== */
+.ingredients {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--dore);
+}
+
+.ingredient-nom,
+.ingredient-cout {
+  font-weight: 700;
+}
+
+.ingredient-detail {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+
+/* ===== Boutons ===== */
+.bouton {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  background: var(--bordeaux);
+  border: 1px solid var(--bordeaux);
+  border-radius: var(--arrondi-bouton);
+  color: var(--carte);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton-secondaire {
+  background: var(--carte);
+  color: var(--bordeaux);
+}
+
+/* ===== Résultats ===== */
+.carte-resultats {
+  text-align: center;
+}
+
+.prix-libelle {
+  margin: 0;
+}
+
+.prix {
+  margin: 4px 0 20px;
+  color: var(--bordeaux);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+dl {
+  margin: 0;
+  text-align: left;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--dore);
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+}

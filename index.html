@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recette · Mes prix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="entete">
+    <h1>Mes prix</h1>
+    <p class="separateur" aria-hidden="true">♥&#xFE0E;</p>
+    <p class="sous-titre">Nouvelle recette</p>
+  </header>
+
+  <main>
+
+    <section class="carte">
+      <label for="nom">Nom de la recette</label>
+      <input type="text" id="nom" placeholder="Ex. Tarte aux framboises" autocomplete="off">
+    </section>
+
+    <section class="carte">
+      <h2>Ingrédients</h2>
+
+      <!-- Lignes d'exemple inventées, pour juger l'apparence (remplacées à l'étape 4) -->
+      <ul class="ingredients">
+        <li>
+          <span class="ingredient-nom">Farine</span>
+          <span class="ingredient-cout">— CHF</span>
+          <span class="ingredient-detail">250 g · 2.00 CHF le kilo</span>
+        </li>
+        <li>
+          <span class="ingredient-nom">Beurre</span>
+          <span class="ingredient-cout">— CHF</span>
+          <span class="ingredient-detail">125 g · 14.00 CHF le kilo</span>
+        </li>
+        <li>
+          <span class="ingredient-nom">Œufs</span>
+          <span class="ingredient-cout">— CHF</span>
+          <span class="ingredient-detail">2 pièces · 4.20 CHF les 6</span>
+        </li>
+      </ul>
+
+      <button type="button" class="bouton bouton-secondaire">+ Ajouter un ingrédient</button>
+    </section>
+
+    <section class="carte">
+      <h2>Le calcul</h2>
+
+      <label for="charges">Charges (CHF)</label>
+      <input type="text" id="charges" inputmode="decimal" value="3.00">
+
+      <label for="unites">Nombre</label>
+      <div class="deux-colonnes">
+        <input type="text" id="unites" inputmode="numeric" placeholder="Ex. 8">
+        <select id="type-unite" aria-label="Pièces ou parts">
+          <option>parts</option>
+          <option>pièces</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Coefficient</legend>
+        <div class="choix">
+          <label><input type="radio" name="coefficient" value="2.5"><span>2,5</span></label>
+          <label><input type="radio" name="coefficient" value="3" checked><span>3</span></label>
+          <label><input type="radio" name="coefficient" value="libre" id="coefficient-autre"><span>Autre</span></label>
+        </div>
+        <input type="text" id="coefficient-libre" inputmode="decimal" placeholder="Ex. 3,5" aria-label="Coefficient libre">
+      </fieldset>
+    </section>
+
+    <section class="carte carte-resultats">
+      <h2>Le prix</h2>
+
+      <p class="prix-libelle">Prix de vente par unité</p>
+      <p class="prix">— CHF</p>
+
+      <dl>
+        <div><dt>Prix de revient</dt><dd>— CHF</dd></div>
+        <div><dt>Revient unitaire</dt><dd>— CHF</dd></div>
+        <div><dt>Reste par unité</dt><dd>— CHF</dd></div>
+        <div><dt>Reste total</dt><dd>— CHF</dd></div>
+      </dl>
+    </section>
+
+    <button type="button" class="bouton">Enregistrer la recette</button>
+
+  </main>
+
+  <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
+
+</body>
+</html>
