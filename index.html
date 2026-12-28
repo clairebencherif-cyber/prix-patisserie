@@ -22,7 +22,11 @@
     <a class="bouton bouton-nouvelle" href="recette.html">Nouvelle recette</a>
 
     <section class="carte">
-      <p class="message alerte" id="erreur-lecture" role="alert" hidden>Les données enregistrées sur cet appareil ne peuvent pas être lues.</p>
+      <p class="message" id="chargement" role="status">Chargement de tes recettes…</p>
+      <div id="erreur-lecture" role="alert" hidden>
+        <p class="message alerte">Impossible de charger tes recettes. Vérifie ta connexion internet, puis réessaie.</p>
+        <button type="button" class="bouton bouton-secondaire" id="reessayer">Réessayer</button>
+      </div>
       <p class="liste-vide" id="liste-vide" hidden>Aucune recette enregistrée pour l'instant.</p>
       <ul class="recettes" id="liste-recettes"></ul>
     </section>
@@ -36,6 +40,7 @@
   <script src="calculs.js"></script>
   <script src="stockage.js"></script>
   <script src="affichage.js"></script>
+  <script src="depot.js"></script>
   <script src="liste.js"></script>
 
 </body>

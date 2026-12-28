@@ -142,3 +142,9 @@ Connecte l'app à Supabase. URL du projet : https://gzurvdmjlkdwpzvubfnn.supabas
 ```text
 Oui pour l'étape 1. Avant l'étape 2, corrige le plan : (a) explique comment tu récupères les lignes de chaque recette puisque le lien obligatoire entre lignes et version a été retiré, et propose deux demandes si une seule n'est pas possible ; (b) ajoute la modification et le retrait d'un ingrédient ; (c) retire « Dupliquer », qui n'est pas dans l'app actuelle ; (d) avant de retirer stockage.js, vérifie s'il gère les réglages et garde cette partie sur l'appareil. Ne code que l'étape 1 pour l'instant.
 ```
+
+## 2026-12-28
+
+```text
+Oui pour l'étape 2 : lecture de « Mes recettes » en deux demandes (les recettes dans recettes_courantes, puis leurs lignes dans lignes_recette), avec un message de chargement et un message clair en cas d'erreur réseau. Ne construis que cette étape. N'écris rien dans Supabase et ne lance aucun test dans mon navigateur sans me le demander. Pour que je puisse vérifier la lecture, propose-moi un petit script SQL de démonstration (une recette fictive avec deux ingrédients) que je lancerai moi-même dans le SQL Editor, ainsi que le script pour l'effacer ensuite. Explique-moi ensuite ce que tu as changé et comment je teste moi-même.
+```
