@@ -116,3 +116,29 @@ Construis uniquement l'étape 3 du plan : la suppression d'une recette, avec con
 ```text
 Avant la mise en ligne, ajoute sur toutes les pages HTML la balise qui demande aux moteurs de recherche de ne pas les indexer (noindex). Ne change rien d'autre et ne lance aucun test dans mon navigateur.
 ```
+
+## 2026-12-15
+
+```text
+Lis la rubrique "données" de SPEC.md. Propose-moi les tables nécessaires (trois maximum) et explique-les simplement. Puis écris le script SQL pour les créer dans Supabase, avec la sécurité RLS activée : tout le monde peut lire et ajouter, personne ne peut modifier ni supprimer. Si mon app a besoin de modifier ou supprimer, dis-le moi. Ne modifie pas encore le code de l'app.
+```
+
+```text
+Option A. Les réglages restent sur l'appareil. Avant de modifier le script : propose-moi le modèle de versions en restant à trois tables (une suppression serait une nouvelle version marquée « masquée »), dis-moi comment gérer la modification et le retrait d'un ingrédient, et explique ce qui changera dans l'app. Ne modifie pas encore le code.
+```
+
+```text
+Le modèle me convient, je repartirai de zéro pour les recettes actuelles (pas d'import). Avant de réécrire supabase.sql : 1) crée les deux vues avec l'option security_invoker et explique-moi pourquoi, 2) dis-moi ce qui se passe si l'enregistrement des lignes échoue après celui de la version, et propose une solution simple. Ajoute dans le script des commentaires qui expliquent chaque bloc, et donne-moi à part quelques requêtes de vérification à lancer moi-même dans l'éditeur SQL : un ajout qui doit marcher, une modification et une suppression qui doivent être refusées. Ne modifie pas encore le code de l'app.
+```
+
+```text
+Vérifie que les règles RLS et les droits retirés (modification, suppression) couvrent aussi le rôle authenticated, pas seulement anon. Explique-moi pourquoi c'est nécessaire alors que mon app n'a pas de comptes, et corrige le script si besoin. Ne modifie pas le code de l'app.
+```
+
+```text
+Connecte l'app à Supabase. URL du projet : https://gzurvdmjlkdwpzvubfnn.supabase.co. Clé publishable : sb_publishable_[retirée]. Charge la bibliothèque Supabase avec la balise script du CDN jsdelivr, sans rien installer. Mets l'URL et la clé dans un fichier config.js. Les données des écrans "Mes recettes" et "Recette" doivent être lues depuis les vues recettes_courantes et ingredients_courants, et enregistrées dans les tables recettes, lignes_recette et ingredients, en respectant supabase.sql (on ajoute des versions, on ne modifie ni ne supprime jamais). Puis explique-moi ce que tu as changé. Ne code rien pour l'instant : propose d'abord un plan en petites étapes, et construis ensuite une seule étape à la fois. N'écris aucune donnée de test dans Supabase sans mon accord.
+```
+
+```text
+Oui pour l'étape 1. Avant l'étape 2, corrige le plan : (a) explique comment tu récupères les lignes de chaque recette puisque le lien obligatoire entre lignes et version a été retiré, et propose deux demandes si une seule n'est pas possible ; (b) ajoute la modification et le retrait d'un ingrédient ; (c) retire « Dupliquer », qui n'est pas dans l'app actuelle ; (d) avant de retirer stockage.js, vérifie s'il gère les réglages et garde cette partie sur l'appareil. Ne code que l'étape 1 pour l'instant.
+```
