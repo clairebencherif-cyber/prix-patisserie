@@ -49,7 +49,7 @@ async function afficherRecettes() {
       morceau("recette-nom", recette.nom),
       morceau("recette-prix", montant(prixAffiche(recette))),
       morceau("recette-date", dateLisible(recette.date)),
-      morceau("recette-unite", "par unité")
+      morceau("recette-unite", "par " + (recette.unite === "piece" ? "pièce" : "part"))
     );
     item.append(lien);
     liste.append(item);

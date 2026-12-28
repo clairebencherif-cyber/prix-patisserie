@@ -148,3 +148,7 @@ Oui pour l'étape 1. Avant l'étape 2, corrige le plan : (a) explique comment tu
 ```text
 Oui pour l'étape 2 : lecture de « Mes recettes » en deux demandes (les recettes dans recettes_courantes, puis leurs lignes dans lignes_recette), avec un message de chargement et un message clair en cas d'erreur réseau. Ne construis que cette étape. N'écris rien dans Supabase et ne lance aucun test dans mon navigateur sans me le demander. Pour que je puisse vérifier la lecture, propose-moi un petit script SQL de démonstration (une recette fictive avec deux ingrédients) que je lancerai moi-même dans le SQL Editor, ainsi que le script pour l'effacer ensuite. Explique-moi ensuite ce que tu as changé et comment je teste moi-même.
 ```
+
+```text
+Oui, je veux garder la distinction « par part » et « par pièce » : ajoute une colonne dans la table recettes pour l'unité (part ou pièce, avec une valeur par défaut et une contrainte pour n'accepter que ces deux valeurs). Reprends ce que dit SPEC.md. Mets à jour supabase.sql et propose-moi aussi une commande ALTER TABLE à lancer une seule fois dans le SQL Editor, car la base existe déjà. Adapte supabase-demo.sql si besoin, et fais afficher « par part » ou « par pièce » dans la liste. N'écris rien dans Supabase toi-même. Explique-moi ce que tu as changé et comment je teste.
+```

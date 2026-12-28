@@ -32,6 +32,7 @@ async function lireRecettes() {
     nom: version.nom,
     date: version.date_recette,
     nombre: Number(version.nb_unites),
+    unite: version.unite,         // « part » ou « piece »
     charges: Number(version.charges),
     coefficient: Number(version.coefficient),
     prixManuel: version.prix_manuel === null ? null : Number(version.prix_manuel),

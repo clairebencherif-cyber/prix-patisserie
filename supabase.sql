@@ -12,6 +12,9 @@
 -- Si une ancienne version de ce script a déjà été lancée, il faut d'abord
 -- supprimer ses tables (seulement si elles ne contiennent rien d'utile) :
 --   drop table if exists public.lignes_recette, public.recettes, public.ingredients cascade;
+--
+-- Si la base existe déjà SANS la colonne « unite » de la table recettes,
+-- ne relance pas ce script : lance seulement supabase-ajout-unite.sql.
 
 
 -- ------------------------------------------------------------
@@ -46,6 +49,8 @@ create index on public.ingredients (ingredient_id, created_at desc);
 -- id         : identifiant de CETTE version (les lignes s'y rattachent).
 -- recette_id : identifiant de la recette, le même pour toutes ses versions.
 --              Une duplication reçoit un NOUVEAU recette_id.
+-- unite      : 'part' ou 'piece' : ce que compte nb_unites (SPEC.md : « pièces
+--              ou parts »). Sans accent dans la base ; l'app écrit « pièce ».
 -- masquee    : vrai = recette supprimée de la liste. Une version masquée
 --              reprend les mêmes champs que la précédente et n'a pas de lignes.
 create table public.recettes (
@@ -54,6 +59,7 @@ create table public.recettes (
   nom           text not null check (length(trim(nom)) > 0),
   date_recette  date not null default current_date,
   nb_unites     numeric not null check (nb_unites > 0),
+  unite         text not null default 'part' check (unite in ('part', 'piece')),
   charges       numeric not null default 0 check (charges >= 0),
   coefficient   numeric not null check (coefficient > 0),
   prix_manuel   numeric check (prix_manuel >= 0),           -- vide si aucun prix saisi
