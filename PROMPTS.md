@@ -172,3 +172,11 @@ Plan validé, y compris l'ordre ingrédients → lignes → version et les ingr�
 ```text
 Bug constaté après l'étape 4 : dans « Nouvelle recette », quand je clique sur « + Ajouter un ingrédient », Farine d'exemple et Beurre d'exemple ne sont pas proposés et leur prix n'est pas prérempli, alors que l'étape 3 le prévoyait et que je l'avais validée. Console : aucun problème. Je n'ai fait aucun enregistrement. Ne corrige rien tout de suite : cherche d'abord la cause (lecture de ingredients_courants, ou changement fait à l'étape 4 dans app.js), explique-la-moi en mots simples, puis propose le correctif et attends mon accord.
 ```
+
+```text
+Étape 4 testée, commitée et synchronisée. Passe à l'étape 5 : retirer une recette de la liste, par une version masquée (on ne supprime jamais). Ne code rien avant que je valide ton plan. Précise : le libellé du bouton (« Retirer de la liste ») et le message de confirmation avant de retirer ; ce qui est écrit dans Supabase (une nouvelle version avec masquee = true, même recette_id, mêmes lignes ?) et dans quel ordre ; ce que devient la recette dans la liste, et ce qui arrive si j'ouvre son adresse directement ; le comportement en cas d'échec réseau, et si je clique deux fois ; comment je teste avec « Gâteau de test », et comment je vérifie dans le Table Editor ; comment on pourrait la rétablir plus tard (même si on ne le construit pas). Je donnerai mon accord avant la première écriture. Aucun test dans mon navigateur sans me demander. Aucune clé secrète dans le code.
+```
+
+```text
+Plan validé. Deux réponses : 1. Le bug des ingrédients n'en était pas un : je testais sur le site public, qui tournait encore avec l'ancienne version. Tout est réglé depuis la synchronisation. 2. Simplifie le texte de confirmation : « Retirer « [nom] » de la liste ? Elle n'apparaîtra plus dans « Mes recettes ». » (sans mentionner la base). Garde la phrase sur les changements non enregistrés. Code l'étape 5, puis explique-moi ce que tu as changé, en mots simples, et donne-moi les pas de test. Tu n'écris rien dans Supabase et tu ne lances aucun test dans mon navigateur : chaque écriture partira de mon clic.
+```

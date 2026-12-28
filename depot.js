@@ -181,6 +181,7 @@ async function ecrireVersion(v) {
     unite: v.unite,            // « part » ou « piece »
     charges: v.charges,
     coefficient: v.coefficient,
-    prix_manuel: v.prixManuel  // recopié tel que lu (pas de champ à l'écran)
+    prix_manuel: v.prixManuel, // recopié tel que lu (pas de champ à l'écran)
+    masquee: v.masquee === true // vrai = recette retirée de la liste (version sans lignes)
   }]);
 }

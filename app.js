@@ -325,10 +325,11 @@ function mettreAJour() {
   element("message").classList.toggle("alerte", alerte);
 }
 
-// ===== La recette : enregistrer, rouvrir, supprimer, quitter =====
+// ===== La recette : enregistrer, rouvrir, retirer de la liste, quitter =====
 
 let recetteId = null;    // null tant que la recette n'a jamais été enregistrée
 let dateRecette = null;  // la date du premier enregistrement
+let versionEnBase = null; // les champs de la dernière version ENREGISTRÉE (pour la copie masquée)
 let prixManuel = null;   // lu avec la recette, recopié tel quel (pas de champ à l'écran)
 let nouvelIdRecette = null; // le recette_id d'une nouvelle recette : généré UNE fois, gardé entre les essais
 let enregistrementEnCours = false; // le « verrou » contre le double clic
@@ -352,6 +353,12 @@ function remplirPage(recette) {
   recetteId = recette?.id ?? null;
   dateRecette = recette?.date ?? null;
   prixManuel = recette?.prixManuel ?? null;
+  // Ce qui est en base, et non ce qui est à l'écran : c'est ce que « Retirer » recopie
+  versionEnBase = recette === null ? null : {
+    nom: recette.nom, date: recette.date, nombre: recette.nombre,
+    unite: recette.typeUnite === "pièces" ? "piece" : "part",
+    charges: recette.charges, coefficient: recette.coefficient, prixManuel: recette.prixManuel ?? null
+  };
 
   element("nom").value = recette?.nom ?? "";
   element("charges").value = textePrix(recette?.charges ?? 3); // 3.00 CHF par défaut
@@ -379,10 +386,7 @@ function remplirPage(recette) {
     ? "Recette enregistrée le " + dateLisible(recette.date)
     : "Nouvelle recette";
 
-  // À REMETTRE À L'ÉTAPE 5 : « Supprimer » reste caché tant que la suppression
-  // ne passe pas par Supabase (elle ne toucherait que l'appareil). Ce sera :
-  // element("supprimer").hidden = recetteId === null;
-  element("supprimer").hidden = true;
+  element("retirer").hidden = recetteId === null; // rien à retirer si elle n'est pas enregistrée
 
   afficherIngredients();
   mettreAJour();
@@ -532,15 +536,36 @@ async function enregistrer() {
   element("retour-liste").hidden = false;
 }
 
-// Toute suppression demande une confirmation
-function supprimer() {
-  // Le nom enregistré, même si elle vient de le changer sans enregistrer
-  const nom = lireDonnees()?.recettes.find(r => r.id === recetteId)?.nom ?? element("nom").value;
-  const question = "Supprimer la recette « " + nom + " » ?\n" +
-    "Cette action est définitive. Les ingrédients restent dans « Mes ingrédients ».";
+// Retire la recette de la liste. On ne supprime RIEN : on ajoute une nouvelle version
+// « masquée » (même recette_id, mêmes champs que la dernière version enregistrée,
+// sans lignes). La vue recettes_courantes ne la montre alors plus.
+// Toute suppression demande une confirmation.
+async function retirer() {
+  if (enregistrementEnCours || versionEnBase === null) return; // double clic : ignoré
+
+  let question = "Retirer « " + versionEnBase.nom + " » de la liste ?\n" +
+    "Elle n'apparaîtra plus dans « Mes recettes ».";
+  if (aDesChangements()) question += "\nLes changements non enregistrés seront perdus.";
   if (!confirm(question)) return;
-  if (!supprimerRecette(recetteId)) {
-    return direEnregistrement("La recette n'a pas pu être supprimée sur cet appareil.", true);
+
+  element("message-enregistrement").hidden = true;
+  element("retour-liste").hidden = true;
+  enregistrementEnCours = true;
+  element("enregistrer").disabled = true;
+  element("retirer").disabled = true;
+  direEnregistrement("Retrait en cours…", false);
+
+  try {
+    await ecrireVersion({ ...versionEnBase, versionId: nouvelId(), recetteId, masquee: true });
+  } catch (erreur) {
+    console.error("Retrait impossible :", erreur);
+    direEnregistrement("La recette n'a pas pu être retirée. Vérifie ta connexion internet, " +
+      "puis réessaie. Rien n'a été changé.", true);
+    return;
+  } finally {
+    enregistrementEnCours = false;
+    element("enregistrer").disabled = false;
+    element("retirer").disabled = false;
   }
   departAccepte = true; // plus rien à perdre : pas d'autre question
   location.replace("index.html");
@@ -603,7 +628,7 @@ async function ouvrirApplication() {
 
 element("reessayer").addEventListener("click", ouvrirApplication);
 element("enregistrer").addEventListener("click", enregistrer);
-element("supprimer").addEventListener("click", supprimer);
+element("retirer").addEventListener("click", retirer);
 element("retour").addEventListener("click", quitter);
 window.addEventListener("beforeunload", avantDePartir);
 window.addEventListener("pageshow", () => { departAccepte = false; });
