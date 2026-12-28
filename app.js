@@ -247,10 +247,7 @@ function ajouterIngredient(evenement) {
   element("panneau").close();
   afficherIngredients();
   mettreAJour();
-
-  if (!enregistrerIngredient(ingredient)) {
-    alert("L'ingrédient n'a pas pu être enregistré sur cet appareil.");
-  }
+  // L'ingrédient n'est PAS écrit ici : il est retenu quand la recette est enregistrée.
 }
 
 function lireCoefficient() {
@@ -261,6 +258,7 @@ function lireCoefficient() {
 // Appelée à chaque frappe et à chaque choix
 function mettreAJour() {
   element("message-enregistrement").hidden = true;
+  element("retour-liste").hidden = true;
   element("erreur-nom").hidden = true;
   element("erreur-unites").hidden = true;
 
@@ -331,6 +329,9 @@ function mettreAJour() {
 
 let recetteId = null;    // null tant que la recette n'a jamais été enregistrée
 let dateRecette = null;  // la date du premier enregistrement
+let prixManuel = null;   // lu avec la recette, recopié tel quel (pas de champ à l'écran)
+let nouvelIdRecette = null; // le recette_id d'une nouvelle recette : généré UNE fois, gardé entre les essais
+let enregistrementEnCours = false; // le « verrou » contre le double clic
 let etatEnregistre = ""; // la photo de la page au dernier enregistrement
 
 // Une « photo » de ce qui est saisi, pour savoir si quelque chose a changé
@@ -350,6 +351,7 @@ function photoPage() {
 function remplirPage(recette) {
   recetteId = recette?.id ?? null;
   dateRecette = recette?.date ?? null;
+  prixManuel = recette?.prixManuel ?? null;
 
   element("nom").value = recette?.nom ?? "";
   element("charges").value = textePrix(recette?.charges ?? 3); // 3.00 CHF par défaut
@@ -365,8 +367,11 @@ function remplirPage(recette) {
   // Chaque ligne reprend son propre prix et retrouve son ingrédient par le nom
   lignes.length = 0;
   for (const l of recette?.lignes ?? []) {
+    // Un ingrédient disparu du catalogue (retiré) garde son identifiant d'origine
+    // et n'est jamais réécrit : sa ligne a sa propre copie.
     const ingredient = chercherIngredient(l.ingredient) ??
-      { nom: l.ingredient, mode: l.mode, tailleLot: l.tailleLot, dernierPrix: l.prix };
+      { nom: l.ingredient, mode: l.mode, tailleLot: l.tailleLot, dernierPrix: l.prix,
+        ingredientId: l.ingredientId, horsCatalogue: true };
     lignes.push({ ...l, ingredient });
   }
 
@@ -400,17 +405,54 @@ function signalerChamp(id, texte) {
   element(id).scrollIntoView({ block: "start" });
 }
 
-function enregistrer() {
+// Ce que la base refuserait dans les lignes (rend le texte à montrer, ou null si tout va bien)
+function problemeDansLesLignes() {
+  for (const l of lignes) {
+    const nom = l.ingredient.nom;
+    if (nom.trim() === "") return "Une ligne n'a pas de nom d'ingrédient.";
+    if (!(l.quantite > 0) || !Number.isFinite(l.quantite)) {
+      return "La quantité de « " + nom + " » doit être supérieure à zéro.";
+    }
+    if (!(l.prix >= 0) || !Number.isFinite(l.prix)) {
+      return "Le prix de « " + nom + " » doit être un montant, à partir de 0.";
+    }
+    if (l.mode === "lot" && !(l.tailleLot > 0)) {
+      return "Le lot de « " + nom + " » doit contenir au moins une pièce.";
+    }
+  }
+  return null;
+}
+
+// L'ingrédient a-t-il vraiment changé depuis sa dernière version en base ?
+// Un ingrédient jamais enregistré (pas de « enBase ») compte comme nouveau.
+function ingredientAChange(ingredient) {
+  const ancien = ingredient.enBase;
+  if (!ancien) return true;
+  return ingredient.mode !== ancien.mode ||
+    lotComparable(ingredient.mode, ingredient.tailleLot) !== ancien.lot ||
+    ingredient.dernierPrix !== ancien.prix;
+}
+
+// Enregistre dans Supabase, en ajoutant seulement, dans cet ordre :
+//   1. les ingrédients nouveaux ou dont le prix a changé ;
+//   2. toutes les lignes, en une demande, rattachées à la future version ;
+//   3. la version de la recette, EN DERNIER.
+// Si une étape échoue, les suivantes ne partent pas.
+async function enregistrer() {
+  if (enregistrementEnCours) return; // double clic : le deuxième est ignoré
+
   // On efface les messages du dernier essai
   for (const id of ["message-enregistrement", "erreur-nom", "erreur-unites"]) {
     element(id).hidden = true;
   }
+  element("retour-liste").hidden = true;
 
   const nom = element("nom").value.trim();
   const charges = lire("charges") ?? 0;
   const nombre = lire("unites");
   const coefficient = lireCoefficient();
 
+  // ----- Vérifications : rien ne part vers Supabase si la saisie est invalide -----
   const corriger = (texte, id) => {
     direEnregistrement(texte, true);
     element(id).focus();
@@ -426,25 +468,68 @@ function enregistrer() {
     return signalerChamp("unites", "Indiquez un nombre de " + unites + " supérieur à zéro.");
   }
   if (!(coefficient > 0)) return corriger("Indiquez un coefficient supérieur à zéro.", "coefficient-libre");
+  const probleme = problemeDansLesLignes();
+  if (probleme) return direEnregistrement(probleme, true);
 
-  const recette = {
-    id: recetteId ?? Date.now().toString(36) + Math.random().toString(36).slice(2),
-    nom,
-    date: dateRecette ?? aujourdHui(),
-    nombre,
-    typeUnite: element("type-unite").value,
-    charges,
-    coefficient,
-    lignes: lignes.map(l => ({ ...l, ingredient: l.ingredient.nom }))
-  };
-
-  if (!enregistrerRecette(recette)) {
-    return direEnregistrement("La recette n'a pas pu être enregistrée sur cet appareil.", true);
+  // Déjà enregistrée et rien n'a changé : on n'ajoute pas une version pour rien
+  if (recetteId !== null && !aDesChangements()) {
+    return direEnregistrement("Aucun changement à enregistrer.", false);
   }
-  remplirPage(recette);
+
+  enregistrementEnCours = true;
+  element("enregistrer").disabled = true;
+  direEnregistrement("Enregistrement en cours…", false);
+
+  const idRecette = recetteId ?? (nouvelIdRecette ??= nouvelId());
+  const date = dateRecette ?? aujourdHui();
+  const unite = element("type-unite").value === "pièces" ? "piece" : "part";
+
+  try {
+    // 1. Les ingrédients dont le prix a vraiment changé, ou qui sont nouveaux
+    const utilises = [...new Set(lignes.map(l => l.ingredient))].filter(i => !i.horsCatalogue);
+    const aEcrire = utilises.filter(ingredientAChange);
+    for (const i of aEcrire) i.ingredientId ??= nouvelId(); // gardé en mémoire : un nouvel essai le reprend
+    if (aEcrire.length > 0) {
+      await ecrireIngredients(aEcrire.map(i => ({
+        ingredientId: i.ingredientId, nom: i.nom, mode: i.mode, tailleLot: i.tailleLot, prix: i.dernierPrix
+      })));
+      // Écrit : on le retient, pour ne pas le réécrire à un prochain essai
+      for (const i of aEcrire) {
+        i.enBase = { mode: i.mode, lot: lotComparable(i.mode, i.tailleLot), prix: i.dernierPrix };
+      }
+    }
+
+    // 2. Les lignes, avec l'identifiant de la future version (nouveau à chaque essai)
+    const versionId = nouvelId();
+    await ecrireLignes(versionId, lignes.map(l => ({
+      ingredientId: l.ingredient.ingredientId, nom: l.ingredient.nom, quantite: l.quantite,
+      prix: l.prix, mode: l.mode, tailleLot: l.tailleLot
+    })));
+
+    // 3. La version, en dernier
+    await ecrireVersion({
+      versionId, recetteId: idRecette, nom, date, nombre, unite, charges, coefficient, prixManuel
+    });
+  } catch (erreur) {
+    console.error("Enregistrement impossible :", erreur);
+    direEnregistrement("La recette n'a pas pu être enregistrée. Vérifie ta connexion internet, " +
+      "puis réessaie. Ta saisie est toujours à l'écran.", true);
+    return;
+  } finally {
+    enregistrementEnCours = false;
+    element("enregistrer").disabled = false;
+  }
+
+  // Succès : la page montre la recette telle qu'enregistrée
+  remplirPage({
+    id: idRecette, nom, date, nombre, typeUnite: element("type-unite").value,
+    charges, coefficient, prixManuel,
+    lignes: lignes.map(l => ({ ...l, ingredient: l.ingredient.nom }))
+  });
   // L'adresse retient la recette : recharger la page la rouvre
-  history.replaceState(null, "", "recette.html?id=" + encodeURIComponent(recette.id));
+  history.replaceState(null, "", "recette.html?id=" + encodeURIComponent(idRecette));
   direEnregistrement("Recette enregistrée.", false);
+  element("retour-liste").hidden = false;
 }
 
 // Toute suppression demande une confirmation

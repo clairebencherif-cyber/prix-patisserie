@@ -13,10 +13,19 @@ function tailleLotDepuisBase(mode, tailleLot) {
   return mode === "lot" ? Number(tailleLot) : null;
 }
 
+// Pour COMPARER deux tailles de lot, on les met toujours dans la même forme :
+// le nombre de pièces pour « lot », null pour kilo et litre (où 1000 n'est
+// qu'une valeur de remplissage). Sans cela, 1000 (base) et null (écran) seraient
+// vus comme différents et chaque enregistrement créerait une version inutile.
+function lotComparable(mode, tailleLot) {
+  return mode === "lot" ? Number(tailleLot) : null;
+}
+
 // Une ligne de la base devient une ligne telle que l'app la connaît
 function ligneDepuisBase(ligne) {
   return {
     ingredient: ligne.nom,
+    ingredientId: ligne.ingredient_id, // sert si l'ingrédient a disparu du catalogue
     quantite: Number(ligne.quantite),
     prix: Number(ligne.prix),
     mode: ligne.mode_achat,
@@ -102,6 +111,76 @@ async function lireIngredients() {
     mode: ingredient.mode_achat,
     tailleLot: tailleLotDepuisBase(ingredient.mode_achat, ingredient.taille_lot),
     dernierPrix: Number(ingredient.prix),
-    ingredientId: ingredient.ingredient_id // le même pour toutes les versions
+    ingredientId: ingredient.ingredient_id, // le même pour toutes les versions
+    // Les valeurs de la dernière version en base : à l'enregistrement, on les
+    // compare à celles de l'écran pour savoir si le prix a vraiment changé.
+    enBase: {
+      mode: ingredient.mode_achat,
+      lot: lotComparable(ingredient.mode_achat, ingredient.taille_lot),
+      prix: Number(ingredient.prix)
+    }
   }));
+}
+
+// ===== Écriture : on AJOUTE seulement (jamais de modification ni de suppression) =====
+// Ces fonctions lancent une erreur si l'ajout échoue. L'ordre des trois appels
+// (ingrédients, lignes, version) est décidé par l'écran Recette (app.js).
+
+// Un identifiant unique, généré ici (l'app en a besoin avant d'écrire)
+function nouvelId() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const octets = crypto.getRandomValues(new Uint8Array(16)); // solution de secours
+  octets[6] = (octets[6] & 0x0f) | 0x40;
+  octets[8] = (octets[8] & 0x3f) | 0x80;
+  const h = Array.from(octets, o => o.toString(16).padStart(2, "0")).join("");
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+}
+
+// La base veut un lot supérieur à 0 : 1000 (g ou ml) pour kilo et litre
+function lotPourBase(mode, tailleLot) {
+  return mode === "lot" ? tailleLot : 1000;
+}
+
+async function ajouter(table, lignes) {
+  const reponse = await base.from(table).insert(lignes); // pas de .select() : rien à relire
+  if (reponse.error) throw reponse.error;
+}
+
+// ingredients : [{ ingredientId, nom, mode, tailleLot, prix }]
+async function ecrireIngredients(ingredients) {
+  await ajouter("ingredients", ingredients.map(i => ({
+    ingredient_id: i.ingredientId,
+    nom: i.nom,
+    mode_achat: i.mode,
+    taille_lot: lotPourBase(i.mode, i.tailleLot),
+    prix: i.prix
+  })));
+}
+
+// Toutes les lignes d'une version, en UNE seule demande (tout ou rien)
+async function ecrireLignes(versionId, lignes) {
+  await ajouter("lignes_recette", lignes.map(l => ({
+    recette_version_id: versionId,
+    ingredient_id: l.ingredientId,
+    nom: l.nom,
+    quantite: l.quantite,
+    prix: l.prix,
+    mode_achat: l.mode,
+    taille_lot: lotPourBase(l.mode, l.tailleLot)
+  })));
+}
+
+// La version de la recette, TOUJOURS en dernier
+async function ecrireVersion(v) {
+  await ajouter("recettes", [{
+    id: v.versionId,
+    recette_id: v.recetteId,
+    nom: v.nom,
+    date_recette: v.date,
+    nb_unites: v.nombre,
+    unite: v.unite,            // « part » ou « piece »
+    charges: v.charges,
+    coefficient: v.coefficient,
+    prix_manuel: v.prixManuel  // recopié tel que lu (pas de champ à l'écran)
+  }]);
 }
