@@ -2,7 +2,7 @@
 // et affiche les résultats.
 
 // Les ingrédients mémorisés et les lignes de la recette en cours.
-// L'enregistrement sur l'appareil est dans stockage.js ; la lecture, dans depot.js (Supabase).
+// La lecture et l'enregistrement sont dans depot.js (Supabase).
 const ingredients = []; // { nom, mode, tailleLot, dernierPrix }
 const lignes = [];      // { ingredient, quantite, prix, mode, tailleLot }
 
