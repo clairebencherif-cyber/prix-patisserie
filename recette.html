@@ -22,6 +22,15 @@
 
     <a class="lien-retour" href="index.html" id="retour">← Mes recettes</a>
 
+    <p class="message" id="chargement" role="status">Chargement…</p>
+    <div id="erreur-lecture" role="alert" hidden>
+      <p class="message alerte">Impossible de charger les données. Vérifie ta connexion internet, puis réessaie.</p>
+      <button type="button" class="bouton bouton-secondaire" id="reessayer">Réessayer</button>
+    </div>
+
+    <!-- Tout le formulaire reste caché jusqu'à la fin de la lecture dans Supabase -->
+    <div id="contenu" hidden>
+
     <section class="carte">
       <label for="nom">Nom de la recette</label>
       <input type="text" id="nom" placeholder="Ex. Tarte aux framboises" autocomplete="off" aria-describedby="erreur-nom">
@@ -85,6 +94,11 @@
     <button type="button" class="bouton" id="enregistrer">Enregistrer la recette</button>
     <button type="button" class="bouton bouton-secondaire" id="supprimer" hidden>Supprimer la recette</button>
 
+    <!-- À RETIRER À L'ÉTAPE 4 : quand l'enregistrement se fera dans Supabase, ce texte ne sera plus vrai. -->
+    <p class="message" id="avertissement-appareil">Pour l'instant, l'enregistrement se fait seulement sur cet appareil, pas encore dans Supabase.</p>
+
+    </div>
+
   </main>
 
   <footer class="separateur" aria-hidden="true">♥&#xFE0E;</footer>
@@ -143,6 +157,7 @@
   <script src="calculs.js"></script>
   <script src="stockage.js"></script>
   <script src="affichage.js"></script>
+  <script src="depot.js"></script>
   <script src="app.js"></script>
 
 </body>

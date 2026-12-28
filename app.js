@@ -2,7 +2,7 @@
 // et affiche les résultats.
 
 // Les ingrédients mémorisés et les lignes de la recette en cours.
-// L'enregistrement sur l'appareil est dans stockage.js.
+// L'enregistrement sur l'appareil est dans stockage.js ; la lecture, dans depot.js (Supabase).
 const ingredients = []; // { nom, mode, tailleLot, dernierPrix }
 const lignes = [];      // { ingredient, quantite, prix, mode, tailleLot }
 
@@ -374,7 +374,10 @@ function remplirPage(recette) {
     ? "Recette enregistrée le " + dateLisible(recette.date)
     : "Nouvelle recette";
 
-  element("supprimer").hidden = recetteId === null; // rien à supprimer sinon
+  // À REMETTRE À L'ÉTAPE 5 : « Supprimer » reste caché tant que la suppression
+  // ne passe pas par Supabase (elle ne toucherait que l'appareil). Ce sera :
+  // element("supprimer").hidden = recetteId === null;
+  element("supprimer").hidden = true;
 
   afficherIngredients();
   mettreAJour();
@@ -481,24 +484,39 @@ function avantDePartir(evenement) {
   if (!departAccepte && aDesChangements()) evenement.preventDefault();
 }
 
-// À l'ouverture : la recette demandée dans l'adresse (?id=…), sinon une nouvelle
-function ouvrirApplication() {
-  const donnees = lireDonnees();
-  if (!donnees) {
-    remplirPage(null);
-    return direEnregistrement("Les données enregistrées sur cet appareil ne peuvent pas être lues.", true);
-  }
-  ingredients.push(...donnees.ingredients);
+// À l'ouverture : on LIT dans Supabase les ingrédients connus et, si l'adresse
+// contient ?id=…, la recette demandée (sinon c'est une nouvelle recette).
+// Lecture seule : l'enregistrement reste sur l'appareil jusqu'à l'étape 4.
+async function ouvrirApplication() {
+  element("chargement").hidden = false;
+  element("erreur-lecture").hidden = true;
+  element("contenu").hidden = true;
+  etatEnregistre = photoPage(); // rien de saisi pendant le chargement : pas d'avertissement en partant
 
   const id = new URLSearchParams(location.search).get("id");
-  const recette = donnees.recettes.find(r => r.id === id) ?? null;
-  if (id !== null && !recette) { // recette introuvable : retour à la liste
-    etatEnregistre = photoPage(); // rien n'a été saisi, donc aucun avertissement
-    return location.replace("index.html");
+  let connus, recette;
+  try {
+    [connus, recette] = await Promise.all([
+      lireIngredients(),
+      id === null ? null : lireRecette(id)
+    ]);
+  } catch (erreur) {
+    console.error("Lecture impossible :", erreur);
+    element("chargement").hidden = true;
+    element("erreur-lecture").hidden = false;
+    return;
   }
+
+  element("chargement").hidden = true;
+  if (id !== null && recette === null) return location.replace("index.html"); // introuvable
+
+  ingredients.length = 0;
+  ingredients.push(...connus);
+  element("contenu").hidden = false;
   remplirPage(recette);
 }
 
+element("reessayer").addEventListener("click", ouvrirApplication);
 element("enregistrer").addEventListener("click", enregistrer);
 element("supprimer").addEventListener("click", supprimer);
 element("retour").addEventListener("click", quitter);
